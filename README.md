@@ -174,22 +174,6 @@ If you need the same result on both backends, use the same backend for planning 
 
 ---
 
-## Known differences between pandas and Polars
-
-The two backends do not give the same result in these cases.
-`tests/test_known_differences.py` checks that each row is still true.
-
-| Case | pandas | Polars |
-|---|---|---|
-| Currency strings such as `"$1,200"` | Parses them to `float64` (`parse_currency`) | Keeps them as strings |
-| Blank strings such as `""` or `"  "` | Strips them to null | Strips them to `""` |
-| Fill values and IQR fences | Computed after earlier actions, for example after `drop_nulls` or `drop_duplicates` | Computed on the input frame, in one planning query |
-| Replaying a plan on new data | Uses the fill value stored in the plan | Computes the fill value again on the new data |
-| `report.original_rows` and `report.cleaned_rows` for a `LazyFrame` | Not applicable | `0`, because counting rows would read the data |
-| Row order after `drop_duplicates` | Keeps the first row of each group, in order | Does not keep the order (`maintain_order=False`) |
-
----
-
 ## Upgrading from v2.x
 
 If you are upgrading from `freshdata` 2.x (`freshdata-cleaner`), run the included `libcst` codemod to rewrite legacy wrappers (`clean_csv`, `fill_missing`, `compare_plans`, etc.) into the v3.0 core API:

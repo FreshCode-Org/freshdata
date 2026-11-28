@@ -25,8 +25,8 @@ def _both(data, cfg=None):
             fd.apply_plan(pldf, fd.suggest_plan(pldf, cfg), cfg))
 
 
-def test_readme_has_the_section():
-    assert "## Known differences between pandas and Polars" in README
+def test_readme_has_the_section_once():
+    assert README.count("## Known differences between pandas and Polars") == 1
 
 
 def test_currency_strings():
