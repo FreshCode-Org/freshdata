@@ -79,6 +79,11 @@ Polars. Code written for 2.x needs changes. `freshdata-migrate` (install
 - pandas `rows_affected` counts the cells an action changes. Polars counts the
   nulls that imputation fills or `drop_nulls` removes. Where Polars does not
   count (to keep planning to one cheap query), `rationale` says so.
+- The Polars planner plans a missing-value action only where pandas does: a
+  fill when a column has some nulls but not only nulls, a `drop_nulls` when it
+  has nulls. Before, Polars planned `impute_median` for every numeric column,
+  and applying it turned `Int64` columns with no nulls into `Float64`. Polars
+  plans now have fewer actions, and those columns stay `Int64`.
 
 ### Never released
 

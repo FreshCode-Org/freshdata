@@ -185,10 +185,14 @@ class PolarsBackend:
         cfg_eff = normalize_config(cfg)
         bounded: dict[str, tuple[pl.Expr, str]] = {}
         counts: dict[int, pl.Expr] = {}  # action index -> rows_affected, filled by the one query below
+        # action index -> keep it? Like pandas, plan no fill that changes no cell, so int columns stay int.
+        keep: dict[int, pl.Expr] = {}
 
-        def add(action: ActionRecord, count: pl.Expr | None = None) -> None:
+        def add(action: ActionRecord, count: pl.Expr | None = None, when: pl.Expr | None = None) -> None:
             if count is not None:
                 counts[len(actions)] = count
+            if when is not None:
+                keep[len(actions)] = when
             actions.append(action)
 
         for orig, dtype in schema.items():
@@ -204,19 +208,22 @@ class PolarsBackend:
             # Mirror the pandas stage order: IQR bounds see the imputed column.
             base = col
             impute_strat = _impute_strategy(name, cfg_eff)
+            nulls = col.null_count()
+            fillable = (nulls > 0) & (nulls < pl.len())
             if impute_strat == "drop":
-                add(ActionRecord("missing", name, "drop_nulls", {}), col.null_count())
+                add(ActionRecord("missing", name, "drop_nulls", {}), nulls, (nulls > 0) | (pl.len() == 0))
             elif impute_strat == "mode":
-                add(ActionRecord("missing", name, "impute_mode", {}), col.null_count())
+                add(ActionRecord("missing", name, "impute_mode", {}), nulls, fillable)
                 base = base.fill_null(_pl_mode(base))
             elif impute_strat == "ffill":
                 base = base.forward_fill()
-                add(ActionRecord("missing", name, "impute_ffill", {}), col.null_count() - base.null_count())
+                filled = nulls - base.null_count()
+                add(ActionRecord("missing", name, "impute_ffill", {}), filled, filled > 0)
             elif dtype.is_numeric() and impute_strat in ("median", "auto"):
-                add(ActionRecord("missing", name, "impute_median", {}), col.null_count())
+                add(ActionRecord("missing", name, "impute_median", {}), nulls, fillable)
                 base = base.fill_null(base.median())
             elif dtype.is_numeric() and impute_strat == "mean":
-                add(ActionRecord("missing", name, "impute_mean", {}), col.null_count())
+                add(ActionRecord("missing", name, "impute_mean", {}), nulls, fillable)
                 base = base.fill_null(base.mean())
 
             outlier_strat = _outlier_strategy(name, cfg_eff)
@@ -226,7 +233,7 @@ class PolarsBackend:
             add(ActionRecord("duplicates", "*", "drop_duplicates", {}, rationale=_uncounted("a full-row hash")))
 
         k = cfg_eff.iqr_factor
-        stat_exprs = [e.alias(f"c{i}") for i, e in counts.items()]
+        stat_exprs = [e.alias(f"c{i}") for i, e in counts.items()] + [e.alias(f"k{i}") for i, e in keep.items()]
         for i, (base, _) in enumerate(bounded.values()):
             stat_exprs += [base.count().alias(f"n{i}"),
                            base.quantile(0.25, interpolation="linear").alias(f"q25_{i}"),
@@ -237,7 +244,7 @@ class PolarsBackend:
         stats = df.lazy().select(stat_exprs).collect().row(0, named=True)
         actions = [
             dataclasses.replace(a, rows_affected=int(stats[f"c{i}"] or 0)) if i in counts else a
-            for i, a in enumerate(actions)
+            for i, a in enumerate(actions) if stats.get(f"k{i}", True)
         ]
         out_names = {a.parameters["to"] for a in actions if a.action == "normalize_name"} | set(schema)
         bounded_actions = []

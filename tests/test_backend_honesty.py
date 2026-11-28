@@ -238,3 +238,27 @@ def test_rows_affected_counts_changed_cells_on_both_backends():
         plan = fd.suggest_plan(frame, cfg).actions
         assert {(a.action, a.rows_affected) for a in plan if not a.rationale} == {("normalize_name", 0), ("impute_median", 1)}
         assert {a.action for a in plan if "not computed" in a.rationale} == {"strip_strings", "clip_iqr"}
+
+
+@pytest.mark.parametrize("impute", ["median", "mean", "mode", "ffill", "drop"])
+def test_polars_plans_missing_actions_only_where_pandas_does(impute):
+    import freshdata as fd
+
+    # qty has no nulls, gone is all nulls, age has one null.
+    data = {"qty": [1, 2, 3, 4], "gone": [None, None, None, None], "age": [30.0, None, 31.0, 32.0]}
+    cfg = CleanConfig(default_impute=impute, strip_strings=False, fix_dtypes=False)
+    def missing(plan):
+        # Row counts after a drop differ: pandas counts each drop on the rows left, Polars on the input.
+        return {(a.column, a.action) for a in plan.actions if a.stage == "missing"}
+    want = missing(fd.suggest_plan(pd.DataFrame(data), cfg))
+    for frame in (pl.DataFrame(data), pl.LazyFrame(data)):
+        assert missing(fd.suggest_plan(frame, cfg)) == want
+
+
+def test_polars_keeps_int_dtype_when_no_value_is_missing():
+    import freshdata as fd
+
+    frame = pl.LazyFrame({"qty": [1, 2, 3, 4], "age": [30.0, None, 31.0, 32.0]})
+    out = fd.apply_plan(frame, fd.suggest_plan(frame)).collect()
+    assert out.schema["qty"] == pl.Int64
+    assert out["qty"].to_list() == [1, 2, 3, 4]
