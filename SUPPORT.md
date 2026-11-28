@@ -11,7 +11,7 @@ Issues are for reproducible bugs and concrete feature requests (there are
 templates for both).
 
 **Bugs:** open an issue with the bug template. The single most useful thing
-you can include is a minimal DataFrame + the `fd.clean`/`report.summary()`
+you can include is a minimal DataFrame + the `fd.suggest_plan(df).to_dict()`
 output you got vs expected.
 
 **Security / privacy reports:** do NOT open a public issue. Use
