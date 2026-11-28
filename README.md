@@ -157,6 +157,39 @@ By default, `CleanConfig(strict_backend=True)` refuses to run any operation that
 
 ---
 
+## Known differences between pandas and Polars
+
+The two backends give different results in these cases. `tests/test_known_differences.py` checks each row.
+
+| Case | pandas | Polars |
+| :--- | :--- | :--- |
+| Currency strings such as `"$1,200"` | Plans `parse_currency` and gives `1200.0` | Keeps the string |
+| Blank strings (`""`, `"  "`) | `strip_strings` turns them into nulls | `strip_strings` keeps `""` |
+| Fill values and IQR fences | Computed after earlier steps such as `drop_nulls` and `drop_duplicates` | Computed on the input frame |
+| Row order after `drop_duplicates` | Keeps the first row of each group, in order | No fixed order (`unique(maintain_order=False)`) |
+| Replaying a plan on new data | Uses the fill value stored in the plan | Computes the fill value again on the new data |
+| `CleanReport` for a LazyFrame | Not applicable | `original_rows` and `cleaned_rows` are `0`, because freshdata does not run a query to count rows |
+
+If you need the same result on both backends, use the same backend for planning and applying, and check the plan before you apply it.
+
+---
+
+## Known differences between pandas and Polars
+
+The two backends do not give the same result in these cases.
+`tests/test_known_differences.py` checks that each row is still true.
+
+| Case | pandas | Polars |
+|---|---|---|
+| Currency strings such as `"$1,200"` | Parses them to `float64` (`parse_currency`) | Keeps them as strings |
+| Blank strings such as `""` or `"  "` | Strips them to null | Strips them to `""` |
+| Fill values and IQR fences | Computed after earlier actions, for example after `drop_nulls` or `drop_duplicates` | Computed on the input frame, in one planning query |
+| Replaying a plan on new data | Uses the fill value stored in the plan | Computes the fill value again on the new data |
+| `report.original_rows` and `report.cleaned_rows` for a `LazyFrame` | Not applicable | `0`, because counting rows would read the data |
+| Row order after `drop_duplicates` | Keeps the first row of each group, in order | Does not keep the order (`maintain_order=False`) |
+
+---
+
 ## Upgrading from v2.x
 
 If you are upgrading from `freshdata` 2.x (`freshdata-cleaner`), run the included `libcst` codemod to rewrite legacy wrappers (`clean_csv`, `fill_missing`, `compare_plans`, etc.) into the v3.0 core API:
