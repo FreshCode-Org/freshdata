@@ -130,6 +130,34 @@ jobs:
             --cov-fail-under=40 \
             -v
 
+  readme-code-blocks:
+    name: README Code Blocks Against Built Wheel
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build the wheel
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build --wheel --outdir dist/
+
+      - name: Install the wheel with the extra the README names
+        run: |
+          python -m venv "$RUNNER_TEMP/readme-venv"
+          WHEEL="$(ls "$PWD"/dist/*.whl)"
+          "$RUNNER_TEMP/readme-venv/bin/pip" install "freshdata-cleaner[polars] @ file://$WHEEL"
+
+      - name: Run each README python block (python -I, outside the checkout)
+        working-directory: ${{ runner.temp }}
+        run: |
+          "$RUNNER_TEMP/readme-venv/bin/python" -I "$GITHUB_WORKSPACE/scripts/check_readme_blocks.py" "$GITHUB_WORKSPACE/README.md"
+
   clean-room-artifact-audit:
     name: Clean-Room Wheel & Sdist Audit (/tmp Isolated Venv)
     needs: guard-no-cov-bypass

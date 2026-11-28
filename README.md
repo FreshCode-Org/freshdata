@@ -21,8 +21,10 @@ Most automated data-cleaning libraries fail in production for three reasons:
 ## Install
 
 ```bash
-pip install freshdata-cleaner
+pip install "freshdata-cleaner[polars]"
 ```
+
+For pandas only, `pip install freshdata-cleaner` is enough.
 
 To install the AST codemod tool for upgrading legacy `2.x` scripts:
 
@@ -38,8 +40,15 @@ pip install "freshdata-cleaner[migrate]"
 import polars as pl
 import freshdata as fd
 
-# 1. Point to a lazy Parquet scan (no rows loaded into memory)
-lf = pl.scan_parquet("s3://bucket/raw_customer_events.parquet")
+# 1. Start from a LazyFrame. In production this is a scan, for example
+#    lf = pl.scan_parquet("s3://bucket/raw_customer_events.parquet")
+lf = pl.LazyFrame({
+    "Customer ID": [1, 2, 3, 4, 5, 5],
+    "Signup Age": [34, None, 29, 120, 41, 41],
+    "Segment": [" retail", "b2b ", "retail", None, "b2b", "b2b"],
+    "Invoice Total": [12.5, 9.0, 11.0, 10.5, 14.0, 14.0],
+    "churned": [0, 1, 0, 0, 1, 1],
+})
 
 # 2. Define explicit column protections and rules
 config = fd.CleanConfig(
@@ -58,13 +67,17 @@ plan = fd.suggest_plan(lf, config=config)
 
 for action in plan.actions:
     print(f"[{action.stage}] {action.column}: {action.action} {action.parameters}")
-# Example output (abridged) for raw columns "Customer ID", "Signup Age", "Segment", ...:
+# Output:
+# [column_names] Customer ID: normalize_name {'to': 'customer_id'}
 # [column_names] Signup Age: normalize_name {'to': 'signup_age'}
 # [missing] signup_age: impute_median {}
+# [column_names] Segment: normalize_name {'to': 'segment'}
 # [strings] segment: strip_strings {}
-# [outliers] signup_age: clip_iqr {'lower': 27.125, 'upper': 48.125}
+# [column_names] Invoice Total: normalize_name {'to': 'invoice_total'}
+# [missing] invoice_total: impute_median {}
+# [outliers] signup_age: clip_iqr {'lower': 27.875, 'upper': 48.875}
 # [duplicates] *: drop_duplicates {}
-# customer_id (id) and churned (target) get no repair actions.
+# customer_id (id) and churned (target) get no imputation, stripping, or clipping.
 
 # 4. Compile the approved plan onto the LazyFrame (zero materialization)
 cleaned_lf, report = fd.apply_plan(lf, plan, return_report=True)
@@ -94,7 +107,7 @@ for action in diff["removed"]:
     print(f"- [{action.stage}] {action.column}: {action.action}")
 for change in diff["modified"]:
     print(f"~ [{change['stage']}] {change['column']}: {change['before']['parameters']} -> {change['after']['parameters']}")
-# + [outliers] invoice_total: clip_iqr {'lower': 7.125, 'upper': 15.125}
+# + [outliers] invoice_total: clip_iqr {'lower': 6.125, 'upper': 18.125}
 ```
 
 ---
