@@ -5,8 +5,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "freshdata-cleaner"
-version = "0.4.0"
-description = "Explainable, schema-preserving tabular data cleaning across pandas, Polars, and DuckDB."
+version = "3.0.0"
+description = "Dry-run cleaning plans for pandas and Polars DataFrames and LazyFrames."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -47,6 +47,11 @@ migrate = [
 polars = [
     "polars>=1.0.0",
     "pyarrow>=15.0.0",
+]
+docs = [
+    "mkdocs-material>=9.5",
+    "mkdocstrings[python]>=0.25",
+    "pymdown-extensions>=10.0",
 ]
 test = [
     "pytest>=8.0.0",
@@ -102,6 +107,10 @@ addopts = [
     "--cov-fail-under=90",
 ]
 xfail_strict = true
+markers = [
+    "online: needs network access",
+    "large: needs large data or a long run time",
+]
 filterwarnings = [
     "error::DeprecationWarning:freshdata.*",
     "error::RuntimeWarning:freshdata.*",

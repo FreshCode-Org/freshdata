@@ -6,8 +6,45 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.0.0] - Unreleased
+
+3.0 replaces the 2.x API with a small plan-and-apply core for pandas and
+Polars. Code written for 2.x needs changes. `freshdata-migrate` (install
+`freshdata-cleaner[migrate]`) rewrites the common calls.
+
+### Removed (breaking)
+
+- `freshdata` now exports 12 names: `ActionRecord`, `CleanConfig`, `Cleaner`,
+  `CleanPlan`, `CleanReport`, `ColumnProfile`, `ColumnRule`, `ProfileReport`,
+  `apply_plan`, `clean`, `profile`, and `suggest_plan`. The other 85 names in
+  the 2.1.0 `__all__` are gone, for example `clean_csv`, `clean_text`,
+  `validate`, `explain_clean`, `compare_plans`, `Pipeline`, `StreamingCleaner`,
+  and `ContextPolicy`.
+- The subpackages `adapters`, `compliance`, `context`, `domains`, `engine`,
+  `enterprise`, `execution`, `experimental`, `imputation`, `integrations`,
+  `learning`, `models`, `parsers`, `render`, `schemas`, `semantic`, `steps`,
+  and `streaming` are gone. So are the DuckDB and Spark backends.
+
+### Changed (breaking)
+
+- `fd.ColumnRule` is a per-column cleaning rule: `role`, `impute`, `outliers`,
+  and `protected`. In 2.x it was the validation rule
+  `freshdata.validation_suite.ColumnRule`.
+- `fd.CleanConfig` has new fields: `strategy`, `rules`, `id_columns`,
+  `target_column`, `normalize_names`, `strip_strings`, `fix_dtypes`,
+  `drop_duplicates`, `default_impute`, `default_outliers`, `iqr_factor`, and
+  `strict_backend`. The 2.x fields such as `verbose`, `preserve_columns`, and
+  `outlier_action` are gone.
+- `fd.suggest_plan`, `fd.apply_plan`, `fd.clean`, and `fd.profile` take a
+  pandas DataFrame, a Polars DataFrame, or a Polars LazyFrame. A LazyFrame
+  stays lazy: `apply_plan` returns a LazyFrame and does not collect it. In
+  2.1.0, `suggest_plan` converted Polars input to pandas.
+- `freshdata.__version__` reads the installed package metadata.
+
 ### Added
 
+- A `docs` extra (`mkdocs-material`, `mkdocstrings[python]`,
+  `pymdown-extensions`) for building the documentation.
 - `impute="ffill"` forward-fills a column, and `outliers="flag"` adds a boolean
   `<col>_outlier` column. Both were accepted before but did nothing.
 - `fd.clean()` and `fd.Cleaner()` take `CleanConfig` fields as keyword
@@ -42,6 +79,12 @@ adheres to [Semantic Versioning](https://semver.org/).
 - pandas `rows_affected` counts the cells an action changes. Polars counts the
   nulls that imputation fills or `drop_nulls` removes. Where Polars does not
   count (to keep planning to one cheap query), `rationale` says so.
+
+### Never released
+
+The entries from here to `[2.1.0]` describe work on main between 2.1.0 and
+the 3.0 rewrite (2026-11-10). The rewrite removed that code, so no release
+has it.
 
 - Polars and DuckDB now disclose a pandas fallback for categorical and Arrow
   dictionary-backed pandas inputs. This preserves pandas text-cleaning and

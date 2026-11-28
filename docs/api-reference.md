@@ -1,112 +1,43 @@
 ---
 title: API reference
 description: >-
-  Complete freshdata API reference — clean, profile, suggest_plan,
-  compare_plans, compare_clean, explain_clean, Cleaner, CleanConfig, and reports.
-keywords: freshdata api, fd.clean, CleanConfig, CleanReport, pandas cleaning api
+  freshdata 3.x API reference: suggest_plan, apply_plan, clean, profile,
+  Cleaner, CleanConfig, ColumnRule, CleanPlan, and reports.
+keywords: freshdata api, fd.suggest_plan, fd.apply_plan, CleanConfig, ColumnRule
 ---
 
 # API reference
 
-Auto-generated from the source docstrings. Everything below is available as a
-top-level attribute of `freshdata` (e.g. `import freshdata as fd; fd.clean(...)`).
+Auto-generated from the source docstrings. freshdata 3.x exports exactly these
+12 names (`import freshdata as fd`). Each function takes a pandas DataFrame, a
+Polars DataFrame, or a Polars LazyFrame.
 
-## Cleaning
-
-::: freshdata.clean
-
-::: freshdata.clean_csv
-
-::: freshdata.clean_excel
-
-::: freshdata.Cleaner
-
-::: freshdata.pipeline
-
-::: freshdata.Pipeline
-
-## Profiling & inspection
-
-::: freshdata.profile
-
-::: freshdata.infer_roles
-
-::: freshdata.explain_clean
-
-## Context policies
-
-::: freshdata.compile_context
-
-::: freshdata.validate
-
-::: freshdata.ContextPolicy
-
-## Validation suites
-
-::: freshdata.validation_suite.ValidationSuite
-
-::: freshdata.validation_suite.ColumnRule
-
-::: freshdata.validation_suite.CrossColumnRule
-
-::: freshdata.validation_suite.ValidationResult
-
-## Planning & comparison
-
-::: freshdata.plan
+## Plan and apply
 
 ::: freshdata.suggest_plan
 
-::: freshdata.compare_plans
+::: freshdata.apply_plan
 
-::: freshdata.compare_clean
+::: freshdata.clean
+
+::: freshdata.profile
+
+::: freshdata.Cleaner
 
 ## Configuration
 
 ::: freshdata.CleanConfig
 
-## Reports & results
+::: freshdata.ColumnRule
 
-::: freshdata.CleanReport
-
-::: freshdata.Action
+## Plans and reports
 
 ::: freshdata.CleanPlan
 
-::: freshdata.ColumnPlan
+::: freshdata.ActionRecord
 
-::: freshdata.Profile
+::: freshdata.CleanReport
+
+::: freshdata.ProfileReport
 
 ::: freshdata.ColumnProfile
-
-::: freshdata.ExplainReport
-
-## Enterprise layer
-
-The `freshdata.enterprise` subpackage is documented in the
-[feature overview](feature-overview.md). Import its symbols lazily:
-
-```python
-from freshdata.enterprise import clean_enterprise, EnterpriseConfig
-```
-
-## Compliance
-
-The `freshdata.compliance` subpackage maps a `CleanReport` onto regulatory control
-frameworks; it is documented in the [compliance reports guide](compliance.md).
-Import its symbols lazily:
-
-```python
-from freshdata.compliance import generate_compliance_report, ComplianceConfig
-```
-
-## Integrations
-
-The `freshdata.integrations` subpackage runs the clean + trust gate inside Dagster,
-Airflow, and dbt; it is documented in the
-[orchestration integrations guide](integrations.md). The framework-agnostic core is
-always importable:
-
-```python
-from freshdata.integrations import evaluate_trust_gate, TrustGateResult
-```
