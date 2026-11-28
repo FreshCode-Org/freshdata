@@ -168,6 +168,12 @@ freshdata-migrate src/ tests/
 
 ---
 
+## Get help
+
+- **Questions:** ask in [GitHub Discussions Q&A](https://github.com/FreshCode-Org/freshdata/discussions/categories/q-a).
+- **Bugs:** [open an issue](https://github.com/FreshCode-Org/freshdata/issues/new/choose) with a minimal Polars or pandas snippet and the `plan.to_dict()` output you got.
+- **Security reports:** use a [private advisory](https://github.com/FreshCode-Org/freshdata/security/advisories/new), not a public issue.
+
 ## Contributing & Issues
 
 Bug reports, benchmark reproductions, and pull requests are welcome.
