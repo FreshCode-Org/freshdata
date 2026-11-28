@@ -15,7 +15,7 @@ import freshdata as fd
 
 os.environ.setdefault("GX_ANALYTICS_ENABLED", "false")
 
-import great_expectations as gx  # noqa: E402
+import great_expectations as gx
 
 
 def make_checkpoint():

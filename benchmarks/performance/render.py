@@ -80,7 +80,7 @@ def _table(results: list[dict[str, Any]]) -> list[str]:
     return lines
 
 
-def render_report(payload: dict[str, Any]) -> str:  # noqa: PLR0915
+def render_report(payload: dict[str, Any]) -> str:
     validate_finite_numbers(payload, "report payload")
     environment = payload.get("environment", {})
     results = list(payload.get("results", []))

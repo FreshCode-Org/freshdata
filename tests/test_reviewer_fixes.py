@@ -1,9 +1,9 @@
-import numpy as np
 import pandas as pd
 import polars as pl
-import pytest
+
 import freshdata as fd
 from freshdata._core.models import ActionRecord, CleanConfig, CleanPlan, ColumnRule
+
 
 def test_apply_plan_executes_custom_plan_actions():
     df = pd.DataFrame({" Name ": ["  Alice "], "Val": [None]})
@@ -56,7 +56,7 @@ def test_polars_backend_applies_imputation_and_clipping():
     )
     plan = fd.suggest_plan(df, cfg)
     assert any(a.stage == "missing" for a in plan.actions)
-    cleaned = fd.apply_plan(df, plan)
+    fd.apply_plan(df, plan)
     lazy_df = df.lazy()
     lazy_cleaned = fd.apply_plan(lazy_df, plan)
     assert isinstance(lazy_cleaned, pl.LazyFrame)

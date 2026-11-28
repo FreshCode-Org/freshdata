@@ -4,11 +4,12 @@ import cProfile
 import pstats
 import tracemalloc
 from collections import Counter
+from collections.abc import Callable
 from contextlib import ExitStack
 from dataclasses import dataclass
 from functools import wraps
 from types import TracebackType
-from typing import Callable
+from typing import ClassVar
 from unittest.mock import patch
 
 import pandas as pd
@@ -30,7 +31,7 @@ class ProfileResult:
 class OperationCounter:
     """Observe Python-level pandas method calls made inside the context."""
 
-    METHODS = {
+    METHODS: ClassVar[dict[str, tuple[type, str]]] = {
         "dataframe.copy": (pd.DataFrame, "copy"),
         "series.copy": (pd.Series, "copy"),
         "series.isna": (pd.Series, "isna"),

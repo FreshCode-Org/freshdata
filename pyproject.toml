@@ -180,6 +180,10 @@ src = ["src", "tests", "benchmarks", "scripts"]
 select = ["E", "F", "I", "B", "UP", "N", "SIM", "RUF"]
 ignore = ["E501"]
 
+[tool.ruff.lint.per-file-ignores]
+# scikit-learn names feature matrices X.
+"examples/**" = ["N803", "N806"]
+
 [tool.mypy]
 python_version = "3.10"
 files = ["src/freshdata"]

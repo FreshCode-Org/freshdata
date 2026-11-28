@@ -104,7 +104,7 @@ def execute_case(case: BenchmarkCase, *, command: str) -> BenchmarkResult:
 
 
 def execute_profile_case(case: BenchmarkCase, *, command: str) -> BenchmarkResult:
-    from .instrumentation import profile_case  # noqa: PLC0415
+    from .instrumentation import profile_case
 
     result = execute_case(case, command=command)
     return replace(result, profile=profile_case(case))

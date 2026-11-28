@@ -19,7 +19,7 @@ from __future__ import annotations
 import ast
 import inspect
 import textwrap
-from typing import Callable
+from collections.abc import Callable
 
 
 def count_authored_lines(func: Callable) -> int:
@@ -65,4 +65,4 @@ REGISTRY = (
 REPAIR_BASELINES = ("pandas_baseline", "pyjanitor_baseline")
 READONLY_BASELINES = ("ydata_profiling_baseline", "sweetviz_baseline")
 
-__all__ = ["count_authored_lines", "REGISTRY", "REPAIR_BASELINES", "READONLY_BASELINES"]
+__all__ = ["READONLY_BASELINES", "REGISTRY", "REPAIR_BASELINES", "count_authored_lines"]

@@ -71,7 +71,7 @@ def main() -> None:
 
     # Approach 2: Controlled capping (Winsorization)
     print("\n--- [B] Controlled Capping (Winsorization) ---")
-    capped_df, report_capped = fd.clean(
+    capped_df, _report_capped = fd.clean(
         df,
         outlier_action="cap",
         preserve_columns=["transaction_id"],
@@ -83,7 +83,7 @@ def main() -> None:
 
     # Approach 3: Explicit row removal (when explicitly requested)
     print("\n--- [C] Explicit Row Removal ---")
-    dropped_df, report_dropped = fd.clean(
+    dropped_df, _report_dropped = fd.clean(
         df,
         outlier_action="remove",
         preserve_columns=["transaction_id"],

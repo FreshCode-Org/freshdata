@@ -140,7 +140,7 @@ def main() -> None:
           f"{'peak RSS (MB)':>13} {'seconds':>8}")
     for r in results:
         print(f"{r['engine']:<8} {r['output_format']:<13} "
-              f"{str(r['materialized']):<13} {r['peak_rss_mb']:>13} {r['seconds']:>8}")
+              f"{r['materialized']!s:<13} {r['peak_rss_mb']:>13} {r['seconds']:>8}")
 
 
 if __name__ == "__main__":

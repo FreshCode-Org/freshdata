@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Any, Dict, List, Union  # noqa: UP035
 if TYPE_CHECKING:
     from .instrumentation import ProfileResult
 
-JsonValue = Union[
+JsonValue = Union[  # noqa: UP007
     None,
     bool,
     int,
@@ -246,7 +246,7 @@ class BenchmarkResult:
         data["case"] = BenchmarkCase(**data["case"])
         data["environment"] = EnvironmentInfo(**data["environment"])
         if isinstance(data.get("profile"), dict):
-            from .instrumentation import ProfileResult  # noqa: PLC0415
+            from .instrumentation import ProfileResult
 
             data["profile"] = ProfileResult(**data["profile"])
         return cls(**data)

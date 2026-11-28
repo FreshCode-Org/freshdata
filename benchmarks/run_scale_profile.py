@@ -3,10 +3,11 @@ from __future__ import annotations
 
 import time
 import tracemalloc
+
 import numpy as np
 import pandas as pd
-
 import polars as pl
+
 import freshdata as fd
 from freshdata import CleanConfig
 
@@ -37,13 +38,13 @@ def main() -> None:
     cfg = CleanConfig(strategy="conservative", default_impute="preserve", default_outliers="preserve")
     for n in (10_000, 100_000, 1_000_000):
         df = make_scale_df(n)
-        profile_run(f"n={n} pandas_baseline", lambda: df.assign(cat=df["cat"].str.strip()))
-        profile_run(f"n={n} freshdata[pandas]", lambda: fd.clean(df, config=cfg))
+        profile_run(f"n={n} pandas_baseline", lambda df=df: df.assign(cat=df["cat"].str.strip()))
+        profile_run(f"n={n} freshdata[pandas]", lambda df=df: fd.clean(df, config=cfg))
         pldf = pl.from_pandas(df)
-        profile_run(f"n={n} freshdata[polars,eager]", lambda: fd.clean(pldf, config=cfg))
+        profile_run(f"n={n} freshdata[polars,eager]", lambda pldf=pldf: fd.clean(pldf, config=cfg))
         profile_run(
             f"n={n} freshdata[polars,lazy]",
-            lambda: fd.clean(pldf.lazy(), config=cfg).collect(),
+            lambda pldf=pldf: fd.clean(pldf.lazy(), config=cfg).collect(),
         )
 
 

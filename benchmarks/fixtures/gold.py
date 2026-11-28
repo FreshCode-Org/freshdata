@@ -213,7 +213,7 @@ def generate(n_rows: int = DEFAULT_ROWS, seed: int = 42, defect_rate: float | No
     }
 
     # -- inject exact duplicate rows (dropped on clean) -------------------
-    k = int(round(rate(0.02) * n))
+    k = round(rate(0.02) * n)
     if k:
         dup_idx = rng.permutation(n)[:k]
         dirty = pd.concat([dirty, dirty.iloc[dup_idx].copy()], ignore_index=True)

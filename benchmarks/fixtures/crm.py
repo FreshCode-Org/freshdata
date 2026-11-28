@@ -68,7 +68,7 @@ def _names(rng: np.random.Generator, n: int) -> np.ndarray:
     f = pick(rng, _FIRST, n)
     m = pick(rng, _MIDDLE, n)
     last = pick(rng, _LAST, n)
-    return np.array([f"{a} {b} {c}" for a, b, c in zip(f, m, last)], dtype=object)
+    return np.array([f"{a} {b} {c}" for a, b, c in zip(f, m, last, strict=False)], dtype=object)
 
 
 def generate(n_rows: int, seed: int = 42, defect_rate: float | None = None) -> pd.DataFrame:
@@ -169,7 +169,7 @@ def _inject(df: pd.DataFrame, rng: np.random.Generator, defect_rate: float | Non
     df.loc[m, "full_name"] = np.nan
 
     # 2% exact duplicate rows (appended verbatim, then index reset)
-    k = int(round(rate(0.02) * n))
+    k = round(rate(0.02) * n)
     if k:
         dup_idx = rng.permutation(n)[:k]
         dup = df.iloc[dup_idx].copy()

@@ -40,5 +40,5 @@ class InitialsComparator:
             return 1.0
         if not ia or not ib:
             return 0.0
-        matches = sum(1 for x, y in zip(ia, ib) if x == y)
+        matches = sum(1 for x, y in zip(ia, ib, strict=False) if x == y)
         return matches / max(len(ia), len(ib))

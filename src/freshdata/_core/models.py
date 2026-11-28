@@ -1,9 +1,11 @@
 # src/freshdata/_core/models.py
 from __future__ import annotations
+
 import warnings
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
 from numbers import Real
-from typing import Any, Literal, Mapping
+from typing import Any, Literal
 
 _ROLES = ("id", "target", "numeric", "categorical", "datetime", "text")
 _IMPUTES = ("preserve", "drop", "mean", "median", "mode", "ffill")

@@ -14,13 +14,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tests"))
 
-import freshdata as fd  # noqa: E402
 from expectations import (  # noqa: E402
     ALL_FIXTURES,
     ALL_ONLINE_FIXTURES,
     load_fixture,
     load_online_fixture,
 )
+
+import freshdata as fd  # noqa: E402
 
 EXTERNAL_DATASETS = {
     "spotify_114k": Path("/Users/kevincostner/Desktop/data science/dataset.csv"),
@@ -47,7 +48,7 @@ def run_step(df: pd.DataFrame, step: str) -> dict:
         elif step == "remove_outliers":
             info["rows_out"] = len(out)
         return info
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return {
             "ok": False,
             "sec": round(time.perf_counter() - t0, 3),

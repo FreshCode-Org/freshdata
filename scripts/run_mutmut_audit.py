@@ -5,6 +5,7 @@ import ast
 import subprocess
 import sys
 from pathlib import Path
+from typing import ClassVar
 
 TARGET_FILES = [
     "src/freshdata/_core/stages.py",
@@ -14,7 +15,7 @@ TARGET_FILES = [
 class ComparisonFlipMutator(ast.NodeTransformer):
     """Deterministic AST mutator flipping comparison and boolean operators one site at a time."""
 
-    FLIPS = {
+    FLIPS: ClassVar[dict[type, type]] = {
         ast.Eq: ast.NotEq,
         ast.NotEq: ast.Eq,
         ast.Lt: ast.GtE,

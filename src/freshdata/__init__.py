@@ -17,9 +17,9 @@ __version__ = _version("freshdata-cleaner")
 __all__ = [
     "ActionRecord",
     "CleanConfig",
-    "Cleaner",
     "CleanPlan",
     "CleanReport",
+    "Cleaner",
     "ColumnProfile",
     "ColumnRule",
     "ProfileReport",

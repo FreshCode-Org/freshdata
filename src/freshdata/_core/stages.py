@@ -1,11 +1,14 @@
 # src/freshdata/_core/stages.py
 from __future__ import annotations
+
 import dataclasses
 import re
 from collections.abc import Container
-from typing import Any, List, Tuple
+from typing import Any
+
 import numpy as np
 import pandas as pd
+
 from freshdata._core.models import ActionRecord, CleanConfig
 
 CURRENCY_REGEX = re.compile(r"^\s*[-+]?\s*[\$€£¥]?\s*[\d,]+(?:\.\d+)?\s*[\$€£¥]?\s*$")
@@ -61,10 +64,10 @@ def normalize_config(cfg: CleanConfig) -> CleanConfig:
     norm_target = _normalize_name(cfg.target_column) if cfg.target_column else None
     return dataclasses.replace(cfg, rules=norm_rules, id_columns=norm_id, target_column=norm_target)
 
-def stage_column_names(df: pd.DataFrame, cfg: CleanConfig) -> Tuple[pd.DataFrame, List[ActionRecord]]:
+def stage_column_names(df: pd.DataFrame, cfg: CleanConfig) -> tuple[pd.DataFrame, list[ActionRecord]]:
     if not cfg.normalize_names:
         return df, []
-    actions: List[ActionRecord] = []
+    actions: list[ActionRecord] = []
     rename_map = {}
     for col in df.columns:
         norm = _normalize_name(str(col))
@@ -74,10 +77,10 @@ def stage_column_names(df: pd.DataFrame, cfg: CleanConfig) -> Tuple[pd.DataFrame
     out = df.rename(columns=rename_map) if rename_map else df
     return out, actions
 
-def stage_strings(df: pd.DataFrame, cfg: CleanConfig) -> Tuple[pd.DataFrame, List[ActionRecord]]:
+def stage_strings(df: pd.DataFrame, cfg: CleanConfig) -> tuple[pd.DataFrame, list[ActionRecord]]:
     if not cfg.strip_strings:
         return df, []
-    actions: List[ActionRecord] = []
+    actions: list[ActionRecord] = []
     out = df.copy()
     cfg_eff = normalize_config(cfg)
     for col in out.columns:
@@ -92,10 +95,10 @@ def stage_strings(df: pd.DataFrame, cfg: CleanConfig) -> Tuple[pd.DataFrame, Lis
             actions.append(ActionRecord("strings", str(col), "strip_strings", {}, int(changed.sum())))
     return out, actions
 
-def stage_dtypes(df: pd.DataFrame, cfg: CleanConfig) -> Tuple[pd.DataFrame, List[ActionRecord]]:
+def stage_dtypes(df: pd.DataFrame, cfg: CleanConfig) -> tuple[pd.DataFrame, list[ActionRecord]]:
     if not cfg.fix_dtypes:
         return df, []
-    actions: List[ActionRecord] = []
+    actions: list[ActionRecord] = []
     out = df.copy()
     cfg_eff = normalize_config(cfg)
     for col in out.columns:
@@ -114,7 +117,7 @@ def stage_dtypes(df: pd.DataFrame, cfg: CleanConfig) -> Tuple[pd.DataFrame, List
                 actions.append(ActionRecord("dtypes", str(col), "parse_currency", {"target_dtype": "float64"}, parsed))
     return out, actions
 
-def stage_duplicates(df: pd.DataFrame, cfg: CleanConfig) -> Tuple[pd.DataFrame, List[ActionRecord]]:
+def stage_duplicates(df: pd.DataFrame, cfg: CleanConfig) -> tuple[pd.DataFrame, list[ActionRecord]]:
     if not cfg.drop_duplicates:
         return df, []
     orig_len = len(df)
@@ -124,8 +127,8 @@ def stage_duplicates(df: pd.DataFrame, cfg: CleanConfig) -> Tuple[pd.DataFrame, 
     actions = [ActionRecord("duplicates", "*", "drop_duplicates", {}, dropped)] if dropped > 0 else []
     return out, actions
 
-def stage_missing(df: pd.DataFrame, cfg: CleanConfig) -> Tuple[pd.DataFrame, List[ActionRecord]]:
-    actions: List[ActionRecord] = []
+def stage_missing(df: pd.DataFrame, cfg: CleanConfig) -> tuple[pd.DataFrame, list[ActionRecord]]:
+    actions: list[ActionRecord] = []
     out = df.copy()
     cfg_eff = normalize_config(cfg)
     for col in out.columns:
@@ -166,8 +169,8 @@ def stage_missing(df: pd.DataFrame, cfg: CleanConfig) -> Tuple[pd.DataFrame, Lis
                     actions.append(ActionRecord("missing", str(col), "impute_ffill", {}, filled_count))
     return out, actions
 
-def stage_outliers(df: pd.DataFrame, cfg: CleanConfig) -> Tuple[pd.DataFrame, List[ActionRecord]]:
-    actions: List[ActionRecord] = []
+def stage_outliers(df: pd.DataFrame, cfg: CleanConfig) -> tuple[pd.DataFrame, list[ActionRecord]]:
+    actions: list[ActionRecord] = []
     out = df.copy()
     cfg_eff = normalize_config(cfg)
     for col in list(out.columns):

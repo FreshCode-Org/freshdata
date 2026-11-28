@@ -1,13 +1,14 @@
+import dataclasses
+
 import pytest
+
 from freshdata._core.models import (
     ActionRecord,
     CleanConfig,
     CleanPlan,
-    CleanReport,
-    ColumnProfile,
     ColumnRule,
-    ProfileReport,
 )
+
 
 def test_clean_config_defaults():
     cfg = CleanConfig()
@@ -19,7 +20,7 @@ def test_clean_config_defaults():
 
 def test_column_rule_immutability():
     rule = ColumnRule(role="numeric", impute="median", outliers="clip", protected=False)
-    with pytest.raises(Exception):
+    with pytest.raises(dataclasses.FrozenInstanceError):
         rule.role = "categorical"  # type: ignore
 
 def test_action_record_serialization():

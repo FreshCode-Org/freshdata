@@ -1,10 +1,13 @@
 # src/freshdata/_core/backends.py
 from __future__ import annotations
+
 import dataclasses
 import warnings
 from numbers import Real
 from typing import TYPE_CHECKING, Any
+
 import pandas as pd
+
 from freshdata._core.models import (
     ActionRecord,
     CleanConfig,
@@ -15,10 +18,10 @@ from freshdata._core.models import (
 from freshdata._core.stages import (
     _impute_strategy,
     _is_protected,
+    _normalize_name,
     _outlier_strategy,
     _strip_str,
     flag_column,
-    _normalize_name,
     normalize_config,
     stage_column_names,
     stage_dtypes,
