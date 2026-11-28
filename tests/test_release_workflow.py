@@ -43,6 +43,8 @@ def _as_tuple(version: str) -> tuple[int, ...]:
 def test_version_is_newer_than_every_released_version() -> None:
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     released = re.findall(r"^## \[(\d+\.\d+\.\d+)\] - \d{4}-\d{2}-\d{2}", changelog, re.MULTILINE)
+    # The section for the version under release gets its date before the tag. Compare only with older entries.
+    released = [v for v in released if v != _version()]
     assert released, "CHANGELOG.md lists no released versions"
     assert _as_tuple(_version()) > max(map(_as_tuple, released))
 

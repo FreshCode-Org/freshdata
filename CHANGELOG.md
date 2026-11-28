@@ -6,7 +6,7 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [3.0.0] - Unreleased
+## [3.0.0] - 2026-11-28
 
 3.0 replaces the 2.x API with a small plan-and-apply core for pandas and
 Polars. Code written for 2.x needs changes. `freshdata-migrate` (install
