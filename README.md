@@ -74,7 +74,6 @@ for action in plan.actions:
 # [column_names] Segment: normalize_name {'to': 'segment'}
 # [strings] segment: strip_strings {}
 # [column_names] Invoice Total: normalize_name {'to': 'invoice_total'}
-# [missing] invoice_total: impute_median {}
 # [outliers] signup_age: clip_iqr {'lower': 27.875, 'upper': 48.875}
 # [duplicates] *: drop_duplicates {}
 # customer_id (id) and churned (target) get no imputation, stripping, or clipping.
