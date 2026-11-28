@@ -2,9 +2,7 @@ site_name: freshdata
 site_url: https://freshcode-org.github.io/freshdata/
 site_author: Johnny Wilson Dougherty
 site_description: >-
-  freshdata is an automated, explainable DataFrame cleaning library for Python and
-  pandas — smart missing-value handling, outlier detection, duplicate resolution,
-  dtype repair, and AI-ready preprocessing in a single call.
+  Dry-run cleaning plans for pandas and Polars DataFrames and LazyFrames.
 repo_name: FreshCode-Org/freshdata
 repo_url: https://github.com/FreshCode-Org/freshdata
 edit_uri: edit/main/docs/
@@ -98,62 +96,17 @@ extra:
       link: https://pypi.org/project/freshdata-cleaner/
   generator: false
 
+# The site publishes only the pages that match the 3.x package (tests/test_docs_site.py).
+# The other pages describe the 2.x API. They stay in docs/ until someone updates them.
+exclude_docs: |
+  /*
+  !/index.md
+  !/installation.md
+  !/api-reference.md
+  !/assets/
+  !/robots.txt
+
 nav:
   - Home: index.md
   - Installation: installation.md
-  - Quickstart: quickstart.md
-  - Guide:
-      - Cleaning engine: cleaning-engine.md
-      - Audit-trail JSON and schema: audit-trail.md
-      - Validation (suites & contracts): validation.md
-      - Interactive output: interactive.md
-      - Peel output system: peel.md
-      - Decision-preserving workflow: decision-workflow.md
-      - Scalable backends: backends.md
-      - Backend fallback matrix: fallback-matrix.md
-      - Data profiling: data-profiling.md
-      - Feature overview: feature-overview.md
-      - Streaming / micro-batch: streaming.md
-      - Semantic cleaning layer: semantic-cleaning.md
-      - Context policies (rules in English): context-policies.md
-      - AI Copilot (experimental): ai-copilot.md
-      - Repair plans (suggest/review/apply): repair-plans.md
-      - Optional semantic models: semantic-models.md
-      - Writing plugins: plugins.md
-      - Model cards: model-cards.md
-      - Learning profiles: learning-profiles.md
-      - Format parsers & tick mode: parsers.md
-      - Text cleaning & field validation: field-validation.md
-      - Compliance reports: compliance.md
-      - Orchestration integrations: integrations.md
-  - Examples: examples.md
-  - Blog:
-      - "freshdata 1.0 launch": blog/freshdata-1-0-launch.md
-  - Honest limitations: limitations.md
-  - Comparison (pandas / PyJanitor / GX / OpenRefine): comparison.md
-  - Trust claims — evidence map: trust-claims.md
-  - Threat model: threat-model.md
-  - Production-readiness checklist: production-readiness.md
-  - Benchmarks: benchmarks.md
-  - Performance investigation: performance-investigation.md
-  - Benchmark fixtures: fixtures.md
-  - API Reference: api-reference.md
-  - FAQ: faq.md
-  - Cookbook:
-      - Overview: cookbook/index.md
-      - Clean pandas DataFrame: cookbook/clean-pandas-dataframe.md
-      - Safely handle missing values: cookbook/safely-handle-missing-values.md
-      - Imputation strategies: cookbook/imputation-strategies-guide.md
-      - Detect & resolve duplicates: cookbook/detect-and-resolve-duplicates.md
-      - Prepare data for ML: cookbook/prepare-data-for-machine-learning.md
-      - Clean Polars DataFrames: cookbook/clean-polars-dataframes.md
-      - Data cleaning in ETL: cookbook/data-cleaning-in-etl-pipeline.md
-      - Audit automated cleaning: cookbook/audit-automated-data-cleaning.md
-  - Contributing:
-      - First contribution guide: contributing/first-contribution.md
-      - Overview: contributing.md
-      - First PR guide: community/first-pr.md
-      - Contributor roadmap: community/contributor-roadmap.md
-      - Growth & traction metrics: growth/metrics.md
-      - Comparison refresh checklist: community/comparison-refresh-checklist.md
-      - Project labels: community/labels.md
+  - API reference: api-reference.md

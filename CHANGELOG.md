@@ -45,6 +45,9 @@ Polars. Code written for 2.x needs changes. `freshdata-migrate` (install
 
 - A `docs` extra (`mkdocs-material`, `mkdocstrings[python]`,
   `pymdown-extensions`) for building the documentation.
+- The docs site publishes only the pages that match 3.x: the README, the
+  installation page and the API reference. The other pages describe 2.x and
+  are no longer published. The site deploys on each `v*` release tag.
 - `impute="ffill"` forward-fills a column, and `outliers="flag"` adds a boolean
   `<col>_outlier` column. Both were accepted before but did nothing.
 - `fd.clean()` and `fd.Cleaner()` take `CleanConfig` fields as keyword

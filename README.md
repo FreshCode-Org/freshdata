@@ -4,7 +4,7 @@
 
 [![PyPI version](https://img.shields.io/pypi/v/freshdata-cleaner.svg)](https://pypi.org/project/freshdata-cleaner/)
 [![Python versions](https://img.shields.io/pypi/pyversions/freshdata-cleaner.svg)](https://pypi.org/project/freshdata-cleaner/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/FreshCode-Org/freshdata/blob/main/LICENSE)
 [![CI](https://github.com/FreshCode-Org/freshdata/actions/workflows/ci-verification-gates.yml/badge.svg?branch=main)](https://github.com/FreshCode-Org/freshdata/actions/workflows/ci-verification-gates.yml)
 
 Most automated data-cleaning libraries fail in production for three reasons:
@@ -182,4 +182,4 @@ Bug reports, benchmark reproductions, and pull requests are welcome.
 
 ## License
 
-MIT License. See [LICENSE](LICENSE) for details.
+MIT License. See [LICENSE](https://github.com/FreshCode-Org/freshdata/blob/main/LICENSE) for details.
