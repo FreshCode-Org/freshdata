@@ -104,7 +104,7 @@ def defect_mask(
     within tolerance) and stable regardless of ``n``.
     """
     rate = max(0.0, min(1.0, float(rate)))
-    k = int(round(rate * n))
+    k = round(rate * n)
     mask = np.zeros(n, dtype=bool)
     if k:
         idx = rng.permutation(n)[:k]
@@ -132,7 +132,7 @@ def uuid_series(rng: np.random.Generator, n: int, prefix: str = "") -> list[str]
     hi = rng.integers(0, 2**32, size=n, dtype=np.uint64)
     lo = rng.integers(0, 2**32, size=n, dtype=np.uint64)
     out = []
-    for high, low in zip(hi.tolist(), lo.tolist()):
+    for high, low in zip(hi.tolist(), lo.tolist(), strict=False):
         out.append(f"{prefix}{high:08x}-{low:08x}")
     return out
 

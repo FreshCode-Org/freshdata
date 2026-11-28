@@ -1,7 +1,9 @@
 import types
+
 import pandas as pd
 import polars as pl
 import pytest
+
 import freshdata as fd
 
 EXPECTED_EXPORTS = {
@@ -34,7 +36,7 @@ def test_full_clean_workflow_pandas():
     assert report.row_count == 2
     plan = fd.suggest_plan(df)
     assert len(plan.actions) > 0
-    cleaned, clean_report = fd.apply_plan(df, plan, return_report=True)
+    cleaned, _clean_report = fd.apply_plan(df, plan, return_report=True)
     assert list(cleaned.columns) == ["name", "income"]
     assert pd.api.types.is_numeric_dtype(cleaned["income"])
 

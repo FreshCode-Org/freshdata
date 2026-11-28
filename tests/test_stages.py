@@ -1,14 +1,16 @@
 import pandas as pd
 import pytest
+
 from freshdata._core.models import CleanConfig, ColumnRule
 from freshdata._core.stages import (
     stage_column_names,
-    stage_strings,
     stage_dtypes,
     stage_duplicates,
     stage_missing,
     stage_outliers,
+    stage_strings,
 )
+
 
 def test_stage_column_names_pandas():
     df = pd.DataFrame({" First Name ": ["Alice"], "Spend ($)": [100]})
@@ -27,15 +29,15 @@ def test_stage_strings_pandas():
 def test_stage_dtypes_currency_pandas():
     df = pd.DataFrame({"price": ["$1,200.50", "350.00", "$45.99"]})
     cfg = CleanConfig(fix_dtypes=True)
-    out_df, actions = stage_dtypes(df, cfg)
+    out_df, _actions = stage_dtypes(df, cfg)
     assert pd.api.types.is_numeric_dtype(out_df["price"])
     assert out_df["price"].iloc[0] == 1200.50
 
 def test_stage_duplicates_pandas():
     df = pd.DataFrame({"a": [1, 1, 2], "b": [3, 3, 4]})
-    out_drop, act_drop = stage_duplicates(df, CleanConfig(drop_duplicates=True))
+    out_drop, _act_drop = stage_duplicates(df, CleanConfig(drop_duplicates=True))
     assert len(out_drop) == 2
-    out_keep, act_keep = stage_duplicates(df, CleanConfig(drop_duplicates=False))
+    out_keep, _act_keep = stage_duplicates(df, CleanConfig(drop_duplicates=False))
     assert len(out_keep) == 3
 
 def test_stage_missing_protected():
@@ -44,7 +46,7 @@ def test_stage_missing_protected():
         target_column="target",
         rules={"val": ColumnRule(impute="median")},
     )
-    out_df, actions = stage_missing(df, cfg)
+    out_df, _actions = stage_missing(df, cfg)
     assert out_df["target"].isna().sum() == 1  # target untouched
     assert out_df["val"].isna().sum() == 0     # val imputed to 20.0
     assert out_df["val"].iloc[1] == 20.0
@@ -55,7 +57,7 @@ def test_stage_outliers_clip():
         rules={"x": ColumnRule(outliers="clip")},
         iqr_factor=1.5,
     )
-    out_df, actions = stage_outliers(df, cfg)
+    out_df, _actions = stage_outliers(df, cfg)
     assert out_df["x"].max() < 100
 
 def test_stage_outliers_short_series():

@@ -1,8 +1,10 @@
-import polars as pl
 import pandas as pd
+import polars as pl
 import pytest
+
 from freshdata._core.backends import resolve_backend
-from freshdata._core.models import CleanConfig, ActionRecord, CleanPlan
+from freshdata._core.models import ActionRecord, CleanConfig, CleanPlan
+
 
 def test_lazyframe_preserved_without_collect(monkeypatch):
     called = []

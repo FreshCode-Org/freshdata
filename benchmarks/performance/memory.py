@@ -7,7 +7,7 @@ from typing import Optional
 
 class PeakRSS:
     def __init__(self, interval_seconds: float = 0.01) -> None:
-        import psutil  # noqa: PLC0415
+        import psutil
 
         self._process = psutil.Process()
         self._interval = interval_seconds

@@ -62,7 +62,7 @@ def _column_plan(n_cols: int) -> list[tuple[str, str]]:
         ("bool", 0.10),
         ("sentinel", 0.10),
     ]
-    counts = {fam: int(round(share * body)) for fam, share in shares}
+    counts = {fam: round(share * body) for fam, share in shares}
     # absorb rounding drift into numeric
     counts["numeric"] += body - sum(counts.values())
     k = 0

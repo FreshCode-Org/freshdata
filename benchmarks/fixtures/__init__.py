@@ -30,12 +30,12 @@ REGISTRY: dict[str, ModuleType] = {
 FRAME_FIXTURES = ("crm", "finance", "event_log", "wide_schema", "provenance")
 
 __all__ = [
-    "REGISTRY",
     "FRAME_FIXTURES",
+    "REGISTRY",
     "crm",
-    "finance",
     "event_log",
-    "wide_schema",
-    "provenance",
+    "finance",
     "gold",
+    "provenance",
+    "wide_schema",
 ]

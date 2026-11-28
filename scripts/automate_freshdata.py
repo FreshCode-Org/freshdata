@@ -98,7 +98,7 @@ def main() -> int:
             rec["step_meta"] = step_meta
             cleaned.to_csv(out_dir / f"{Path(name).stem}_cleaned.csv", index=False)
             ok += 1
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             rec["error"] = f"{type(exc).__name__}: {exc}"
             fail += 1
         rec["seconds"] = round(time.perf_counter() - t0, 6)

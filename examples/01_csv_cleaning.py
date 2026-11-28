@@ -69,7 +69,7 @@ def main() -> None:
     print("\n[4] Structured Action Log:")
     for action in report.actions:
         print(
-            f"  - Step: {action.step:<18} | Column: {str(action.column):<14} | "
+            f"  - Step: {action.step:<18} | Column: {action.column!s:<14} | "
             f"Risk: {action.risk:<6} | Confidence: {action.confidence:.2f} | "
             f"Description: {action.description}"
         )

@@ -319,7 +319,7 @@ def validate_finite_numbers(value: object, path: str = "payload") -> None:
 
 
 def validate_result(payload: dict[str, Any]) -> None:
-    import jsonschema  # noqa: PLC0415
+    import jsonschema
 
     validate_finite_numbers(payload, "result payload")
     try:

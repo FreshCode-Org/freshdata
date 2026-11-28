@@ -46,9 +46,7 @@ jobs:
           python -c "from packaging.version import Version; import sys; Version(sys.argv[1])" "$VERSION"
           # Only this CI checkout is modified; nothing is committed.
           sed -i -E "s/^version = \"[^\"]+\"/version = \"${VERSION}\"/" pyproject.toml
-          sed -i -E "s/^__version__ = \"[^\"]+\"/__version__ = \"${VERSION}\"/" src/freshdata/__init__.py
           grep -q "^version = \"${VERSION}\"" pyproject.toml
-          grep -q "^__version__ = \"${VERSION}\"" src/freshdata/__init__.py
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "TestPyPI version: \`${VERSION}\`" >> "$GITHUB_STEP_SUMMARY"
       - name: Build sdist and wheel
@@ -123,7 +121,7 @@ jobs:
           /tmp/smoke/bin/python - <<'PY'
           import pandas as pd
           import freshdata as fd
-          out = fd.clean(pd.DataFrame({"a": [1, None, 2], "b": ["x", "x", None]}), verbose=False)
+          out = fd.clean(pd.DataFrame({"a": [1, None, 2], "b": ["x", "x", None]}))
           assert len(out.columns) == 2, out.columns
           print("smoke ok:", out.shape)
           PY

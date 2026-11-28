@@ -36,7 +36,7 @@ def main() -> None:
         "invoice_no": {"parser_confidence": 0.99, "source_file": "invoice_batch_2024_05.pdf"},
     }
 
-    cleaned, report = fd.clean(
+    _cleaned, report = fd.clean(
         extracted, source_provenance=provenance, return_report=True
     )
 

@@ -137,7 +137,7 @@ def _inject(df: pd.DataFrame, rng: np.random.Generator, defect_rate: float | Non
     df.loc[m, "posting_date"] = alt
 
     # 2% exact-duplicate transaction rows
-    k = int(round(rate(0.02) * n))
+    k = round(rate(0.02) * n)
     if k:
         dup_idx = rng.permutation(n)[:k]
         df = pd.concat([df, df.iloc[dup_idx].copy()], ignore_index=True)

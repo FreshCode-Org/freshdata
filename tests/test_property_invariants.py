@@ -3,10 +3,11 @@ from __future__ import annotations
 
 import pandas as pd
 import polars as pl
-from hypothesis import HealthCheck, given, settings, strategies as st
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
 
 import freshdata as fd
-from freshdata import CleanConfig, ColumnRule
+from freshdata import CleanConfig
 
 
 @st.composite
@@ -43,11 +44,11 @@ def test_five_hard_invariants(df: pd.DataFrame) -> None:
 
     # 1. Input Non-Mutation: df must not be modified in place
     df_snapshot = df.copy(deep=True)
-    res_pd, rep1 = fd.clean(df, config=cfg, return_report=True)
+    res_pd, _rep1 = fd.clean(df, config=cfg, return_report=True)
     pd.testing.assert_frame_equal(df, df_snapshot, check_dtype=True)
 
     # 2. Idempotence: clean(clean(df)) == clean(df)
-    res_pd_2, rep2 = fd.clean(res_pd, config=cfg, return_report=True)
+    res_pd_2, _rep2 = fd.clean(res_pd, config=cfg, return_report=True)
     pd.testing.assert_frame_equal(res_pd, res_pd_2, check_dtype=True)
 
     # 3. Column-Order Invariance: permuted input columns yield identical cleaned columns

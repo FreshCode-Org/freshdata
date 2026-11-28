@@ -3,11 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import HistGradientBoostingClassifier
-from sklearn.impute import KNNImputer, SimpleImputer
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import f1_score, roc_auc_score
-from sklearn.model_selection import train_test_split
+from sklearn.impute import SimpleImputer
 
 import freshdata as fd
 from freshdata import CleanConfig
@@ -88,7 +84,7 @@ def evaluate_cell_repair(clean_gt: pd.DataFrame, dirty_in: pd.DataFrame, repaire
 
 
 def main() -> None:
-    clean_df, dirty_df, y = generate_ground_truth_dataset()
+    clean_df, dirty_df, _y = generate_ground_truth_dataset()
 
     # 1. freshdata (balanced + outlier handling)
     fd_bal = fd.clean(

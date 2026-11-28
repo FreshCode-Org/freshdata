@@ -11,7 +11,8 @@ name: Release
 #     downstream job — nothing is re-derived later in the pipeline;
 #   * the resolved version is checked against PyPI *before* build and again
 #     immediately before publish (fail-closed, no --skip-existing, ever);
-#   * the tag must match the packaged version (pyproject + __version__);
+#   * the tag must match the packaged version (pyproject.toml; freshdata.__version__
+#     reads it from the installed metadata, and the smoke job checks that);
 #   * dist/ is built exactly once and reused by twine-check, smoke test,
 #     PyPI publish, and the GitHub Release — never rebuilt;
 #   * SHA-256 checksums are generated after build and re-verified after download;
@@ -129,22 +130,9 @@ jobs:
         run: |
           set -euo pipefail
           PKG=$(python -c "import tomllib,pathlib; print(tomllib.loads(pathlib.Path('pyproject.toml').read_text())['project']['version'])")
-          # Parsed statically (no import) so this job needs no runtime deps installed.
-          INIT=$(python -c "
-          import ast, pathlib
-          tree = ast.parse(pathlib.Path('src/freshdata/__init__.py').read_text())
-          for node in tree.body:
-              if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == '__version__' for t in node.targets):
-                  print(ast.literal_eval(node.value))
-                  break
-          ")
+          # pyproject.toml is the one source of the version. freshdata.__version__
+          # reads the installed metadata, so the smoke job checks it after install.
           echo "pyproject version: $PKG"
-          echo "freshdata.__version__: $INIT"
-
-          if [ "$PKG" != "$INIT" ]; then
-            echo "::error::pyproject.toml version ($PKG) and freshdata.__version__ ($INIT) disagree at commit ${{ steps.target.outputs.sha }}."
-            exit 1
-          fi
           VERSION="$PKG"
 
           # Syntactic validity per PEP 440 (also what setuptools/hatchling/pip enforce).
@@ -191,7 +179,7 @@ jobs:
           # Fail closed if this exact version is already on production PyPI.
           HTTP_CODE=$(curl -s -o /tmp/pypi.json -w '%{http_code}' "https://pypi.org/pypi/${PACKAGE_NAME}/${VERSION}/json")
           if [ "$HTTP_CODE" = "200" ]; then
-            echo "::error::${PACKAGE_NAME} ${VERSION} already exists on PyPI. Refusing to republish (no --skip-existing, no overwrite). Bump the version in pyproject.toml and src/freshdata/__init__.py before releasing."
+            echo "::error::${PACKAGE_NAME} ${VERSION} already exists on PyPI. Refusing to republish (no --skip-existing, no overwrite). Bump the version in pyproject.toml before releasing."
             exit 1
           elif [ "$HTTP_CODE" != "404" ]; then
             echo "::error::Unexpected PyPI response code $HTTP_CODE while checking existing releases."; exit 1
@@ -231,7 +219,7 @@ jobs:
           set -euo pipefail
           python -m pip install --upgrade pip
           # mypy targets Python 3.10; NumPy 2.5+ stubs require Python 3.12.
-          pip install -e ".[dev,ml,docs]" "numpy<2.5"
+          pip install -e ".[dev,migrate,docs]" "numpy<2.5"
       - name: Lint
         run: ruff check .
       - name: Typecheck
@@ -379,6 +367,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install the built wheel and import it
+        env:
+          EXPECTED_VERSION: ${{ needs.resolve.outputs.version }}
         run: |
           set -euo pipefail
           python -m venv /tmp/smoke
@@ -387,11 +377,12 @@ jobs:
           echo "installing $WHEEL"
           /tmp/smoke/bin/pip install "$WHEEL"
           /tmp/smoke/bin/python - <<'PY'
+          import os
           import pandas as pd
           import freshdata as fd
           print("freshdata", fd.__version__)
-          out = fd.clean(pd.DataFrame({"a": [1, None, 2], "b": ["x", "x", None]}),
-                         verbose=False)
+          assert fd.__version__ == os.environ["EXPECTED_VERSION"], fd.__version__
+          out = fd.clean(pd.DataFrame({"a": [1, None, 2], "b": ["x", "x", None]}))
           assert len(out.columns) == 2, out.columns
           print("smoke ok:", out.shape)
           PY

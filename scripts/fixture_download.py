@@ -12,7 +12,7 @@ import random
 import time
 import urllib.error
 import urllib.request
-from typing import Callable
+from collections.abc import Callable
 
 USER_AGENT = "freshdata-fixture-fetch/1.0"
 
@@ -45,7 +45,7 @@ def download(
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     for attempt in range(1, attempts + 1):
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return resp.read()
         except (OSError, http.client.HTTPException) as exc:
             if not _is_transient(exc):
@@ -54,5 +54,5 @@ def download(
                 raise TransientFetchError(
                     f"{url}: {type(exc).__name__}: {exc} (after {attempts} attempts)"
                 ) from exc
-            sleep(base_delay * 2 ** (attempt - 1) + random.uniform(0, 1))  # noqa: S311
+            sleep(base_delay * 2 ** (attempt - 1) + random.uniform(0, 1))
     raise AssertionError("unreachable: the loop always returns or raises")

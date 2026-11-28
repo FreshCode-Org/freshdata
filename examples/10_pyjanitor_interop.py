@@ -4,7 +4,7 @@ PyJanitor is optional; install it alongside FreshData to run this example:
 
     pip install freshdata-cleaner "pyjanitor<0.32"
 
-FreshData 2.0 supports pandas 1.5–2.x; PyJanitor 0.31 is the compatible line
+FreshData 2.0 supports pandas 1.5-2.x; PyJanitor 0.31 is the compatible line
 verified for this example.
 
 Use PyJanitor for explicit DataFrame reshaping and method-style transforms.

@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import platform
+
 try:
     import resource
 except ImportError:

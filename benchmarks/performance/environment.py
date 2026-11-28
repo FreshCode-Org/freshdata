@@ -30,7 +30,7 @@ def capture_environment() -> EnvironmentInfo:
         ).stdout
     )
     try:
-        import psutil  # noqa: PLC0415
+        import psutil
 
         physical = psutil.cpu_count(logical=False)
         total_ram = int(psutil.virtual_memory().total)
