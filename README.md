@@ -88,6 +88,10 @@ assert "PYTHON_UDF" not in cleaned_lf.explain()
 df = cleaned_lf.collect(engine="streaming")
 ```
 
+To check that the LazyFrame stays lazy on 5 million rows, run
+[`examples/lazy_check.py`](https://github.com/FreshCode-Org/freshdata/blob/main/examples/lazy_check.py).
+It times `suggest_plan`, `apply_plan` and `collect`, and prints the query plan.
+
 ---
 
 ## Diffing Repair Plans Before Execution
