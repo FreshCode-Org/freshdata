@@ -114,27 +114,19 @@ def stage_dtypes(df: pd.DataFrame, cfg: CleanConfig) -> Tuple[pd.DataFrame, List
             continue
 
         has_symbol = sample.str.contains(r"[\$€£¥]").any()
-        matches_pattern = sample.apply(
-            lambda v: bool(CURRENCY_REGEX.fullmatch(v))
-        )
+        matches_pattern = sample.str.fullmatch(CURRENCY_REGEX)
 
         if not has_symbol or (matches_pattern.sum() / len(sample)) < 0.7:
             continue
 
         # Validate original values before removing currency symbols.
-        valid_mask = out[col].map(
-            lambda value: (
-                True
-                if pd.isna(value)
-                else (
-                    True
-                    if isinstance(value, str) and not value.strip()
-                    else bool(CURRENCY_REGEX.fullmatch(str(value).strip()))
-                )
-            )
-        )
+        text = out[col].astype(str).str.strip()
 
-        invalid_mask = out[col].notna() & ~valid_mask
+        invalid_mask = (
+            out[col].notna()
+            & text.ne("")
+            & ~text.str.fullmatch(CURRENCY_REGEX)
+        )
 
         # Skip conversion if non-currency values are present.
         if invalid_mask.any():

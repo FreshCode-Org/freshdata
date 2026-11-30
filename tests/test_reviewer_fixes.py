@@ -100,3 +100,81 @@ def test_polars_impute_mean_and_duplicates():
     lazy_cleaned = fd.apply_plan(df.lazy(), plan, cfg).collect()
     assert len(lazy_cleaned) == 3
 
+
+def test_pandas_currency_plan_preserves_mixed_replay_values():
+    training = pd.DataFrame({
+        "amount": ["$10", "$20", "$30", "$40"]
+    })
+    replay = pd.DataFrame({
+        "amount": ["$50", "REF-9921", "N/A"]
+    })
+
+    plan = fd.suggest_plan(training)
+    assert any(a.action == "parse_currency" for a in plan.actions)
+
+    result = fd.apply_plan(replay, plan)
+
+    assert result["amount"].tolist() == ["$50", "REF-9921", "N/A"]
+
+
+def test_pandas_currency_plan_converts_valid_replay_values():
+    training = pd.DataFrame({
+        "amount": ["$10", "$20", "$30", "$40"]
+    })
+    replay = pd.DataFrame({
+        "amount": ["$50", "$60", "$70"]
+    })
+
+    plan = fd.suggest_plan(training)
+    result = fd.apply_plan(replay, plan)
+
+    assert result["amount"].tolist() == [50.0, 60.0, 70.0]
+
+
+def test_polars_currency_plan_preserves_mixed_replay_values():
+    training = pd.DataFrame({
+        "amount": ["$10", "$20", "$30", "$40"]
+    })
+    replay = pl.DataFrame({
+        "amount": ["$50", "REF-9921", "N/A"]
+    })
+
+    plan = fd.suggest_plan(training)
+    assert any(a.action == "parse_currency" for a in plan.actions)
+
+    result = fd.apply_plan(replay, plan)
+
+    assert result["amount"].to_list() == ["$50", "REF-9921", "N/A"]
+
+
+def test_polars_currency_plan_preserves_mixed_lazy_replay_values():
+    training = pd.DataFrame({
+        "amount": ["$10", "$20", "$30", "$40"]
+    })
+    replay = pl.DataFrame({
+        "amount": ["$50", "REF-9921", "N/A"]
+    }).lazy()
+
+    plan = fd.suggest_plan(training)
+    result = fd.apply_plan(replay, plan)
+
+    assert isinstance(result, pl.LazyFrame)
+    assert result.collect()["amount"].to_list() == [
+        "$50", "REF-9921", "N/A"
+    ]
+
+
+def test_polars_currency_plan_converts_valid_replay_values():
+    training = pd.DataFrame({
+        "amount": ["$10", "$20", "$30", "$40"]
+    })
+
+    replay = pl.DataFrame({
+        "amount": ["$50", "$60", "$70"]
+    })
+
+    plan = fd.suggest_plan(training)
+    result = fd.apply_plan(replay, plan)
+
+    assert result["amount"].to_list() == [50.0, 60.0, 70.0]
+

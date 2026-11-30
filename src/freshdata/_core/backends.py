@@ -13,6 +13,7 @@ from freshdata._core.models import (
     ProfileReport,
 )
 from freshdata._core.stages import (
+    CURRENCY_REGEX,
     _impute_strategy,
     _is_protected,
     _outlier_strategy,
@@ -109,7 +110,17 @@ class PandasBackend:
                 if pd.api.types.is_string_dtype(s) or pd.api.types.is_object_dtype(s):
                     out[col] = s.astype(object).apply(_strip_str)
             elif key == ("dtypes", "parse_currency"):
-                cleaned = s.astype(str).str.replace(r"[^\d.-]", "", regex=True)
+                text = s.astype(str).str.strip()
+                invalid_mask = (
+                    s.notna()
+                    & text.ne("")
+                    & ~text.str.fullmatch(CURRENCY_REGEX)
+                )
+                if invalid_mask.any():
+                    continue
+                cleaned = s.astype(str).str.replace(
+                    r"[^\d.-]", "", regex=True
+                )
                 out[col] = pd.to_numeric(cleaned, errors="coerce")
             elif key in _PANDAS_FILLS:
                 val = a.parameters.get("value")
@@ -283,8 +294,26 @@ class PolarsBackend:
             if key == ("strings", "strip_strings"):
                 exprs[col_name] = expr.str.strip_chars()
             elif key == ("dtypes", "parse_currency"):
+                text = expr.cast(pl.String).str.strip_chars()
+                invalid = (
+                    expr.is_not_null()
+                    & text.ne("")
+                    & ~text.str.contains(CURRENCY_REGEX.pattern)
+                )
+                validation = cur.select(
+                    invalid.any().alias("has_invalid")
+                )
+
+                if isinstance(validation, pl.LazyFrame):
+                    has_invalid = validation.collect().item()
+                else:
+                    has_invalid = validation.item()
+                if has_invalid:
+                    continue
                 exprs[col_name] = (
-                    expr.cast(pl.String).str.replace_all(r"[^\d.-]", "").cast(pl.Float64, strict=False)
+                    expr.cast(pl.String)
+                    .str.replace_all(r"[^\d.-]", "")
+                    .cast(pl.Float64, strict=False)
                 )
             elif key == ("missing", "impute_median"):
                 exprs[col_name] = expr.fill_null(val if val is not None else expr.median())

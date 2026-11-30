@@ -25,6 +25,7 @@ adheres to [Semantic Versioning](https://semver.org/).
   `id_columns`, and a negative `iqr_factor`. Options with no effect
   (`strategy`, most `role` values, `default_outliers="auto"`) warn.
 - pandas `clean()` is about 33% faster on string-heavy frames.
+- Mixed-type columns containing non-currency values are no longer currency-parsed.
 
 ### Fixed
 
