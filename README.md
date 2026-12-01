@@ -14,7 +14,7 @@ Most automated data-cleaning libraries fail in production for three reasons:
 
 `freshdata` separates **planning** from **execution**:
 * **`fd.suggest_plan(lf)`** runs a single streaming aggregation pass over a Polars `LazyFrame` (or pandas `DataFrame`), protects ID and target columns automatically, and outputs an inspectable, diffable `CleanPlan` containing precomputed scalar thresholds.
-* **`fd.apply_plan(lf, plan)`** compiles those approved actions into pure, fused Polars expressions (`pl.Expr`)—requiring **zero `.collect()` calls** and **zero Python UDFs**. A `LazyFrame` in stays a `LazyFrame` out.
+* **`fd.apply_plan(lf, plan)`** compiles those approved actions into pure, fused Polars expressions (`pl.Expr`)—requiring **zero Python UDFs**. A `LazyFrame` in stays a `LazyFrame` out, and a Polars-made plan needs **zero `.collect()` calls**. (A pandas-made plan with `parse_currency` runs one query over that column, see [Known differences](#known-differences-between-pandas-and-polars).)
 
 ---
 
@@ -169,6 +169,7 @@ The two backends give different results in these cases. `tests/test_known_differ
 | Row order after `drop_duplicates` | Keeps the first row of each group, in order | No fixed order (`unique(maintain_order=False)`) |
 | Replaying a plan on new data | Uses the fill value stored in the plan | Computes the fill value again on the new data |
 | `CleanReport` for a LazyFrame | Not applicable | `original_rows` and `cleaned_rows` are `0`, because freshdata does not run a query to count rows |
+| A pandas-made plan with `parse_currency`, applied to a LazyFrame | Not applicable | `apply_plan` runs one query (`collect()`) to check that each value is a currency string. If one is not, it skips the column. A Polars-made plan has no `parse_currency` step, so it stays fully lazy |
 
 If you need the same result on both backends, use the same backend for planning and applying, and check the plan before you apply it.
 
