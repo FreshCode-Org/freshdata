@@ -496,6 +496,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#known-differences-between-pandas-and-polars" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Known differences between pandas and Polars
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#upgrading-from-v2x" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -694,6 +705,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#known-differences-between-pandas-and-polars" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Known differences between pandas and Polars
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#upgrading-from-v2x" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -771,7 +793,7 @@
 3. <strong>Zero diffability:</strong> You cannot review or version-control what a heuristic cleaner is about to do before it mutates your data.</p>
 <p><code>freshdata</code> separates <strong>planning</strong> from <strong>execution</strong>:
 * <strong><code>fd.suggest_plan(lf)</code></strong> runs a single streaming aggregation pass over a Polars <code>LazyFrame</code> (or pandas <code>DataFrame</code>), protects ID and target columns automatically, and outputs an inspectable, diffable <code>CleanPlan</code> containing precomputed scalar thresholds.
-* <strong><code>fd.apply_plan(lf, plan)</code></strong> compiles those approved actions into pure, fused Polars expressions (<code>pl.Expr</code>)—requiring <strong>zero <code>.collect()</code> calls</strong> and <strong>zero Python UDFs</strong>. A <code>LazyFrame</code> in stays a <code>LazyFrame</code> out.</p>
+* <strong><code>fd.apply_plan(lf, plan)</code></strong> compiles those approved actions into pure, fused Polars expressions (<code>pl.Expr</code>)—requiring <strong>zero Python UDFs</strong>. A <code>LazyFrame</code> in stays a <code>LazyFrame</code> out, and a Polars-made plan needs <strong>zero <code>.collect()</code> calls</strong>. (A pandas-made plan with <code>parse_currency</code> runs one query over that column, see <a href="#known-differences-between-pandas-and-polars">Known differences</a>.)</p>
 <hr />
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"freshdata-cleaner[polars]"</span>
@@ -832,6 +854,9 @@
 </span><span id="__span-2-48"><a id="__codelineno-2-48" name="__codelineno-2-48" href="#__codelineno-2-48"></a><span class="c1"># 5. Materialize only when your downstream pipeline is ready</span>
 </span><span id="__span-2-49"><a id="__codelineno-2-49" name="__codelineno-2-49" href="#__codelineno-2-49"></a><span class="n">df</span> <span class="o">=</span> <span class="n">cleaned_lf</span><span class="o">.</span><span class="n">collect</span><span class="p">(</span><span class="n">engine</span><span class="o">=</span><span class="s2">"streaming"</span><span class="p">)</span>
 </span></code></pre></div>
+<p>To check that the LazyFrame stays lazy on 5 million rows, run
+<a href="https://github.com/FreshCode-Org/freshdata/blob/main/examples/lazy_check.py"><code>examples/lazy_check.py</code></a>.
+It times <code>suggest_plan</code>, <code>apply_plan</code> and <code>collect</code>, and prints the query plan.</p>
 <hr />
 <h2 id="diffing-repair-plans-before-execution">Diffing Repair Plans Before Execution<a class="headerlink" href="#diffing-repair-plans-before-execution" title="Permanent link">&para;</a></h2>
 <p>Never guess how a configuration change alters your dataset. Compare two <code>CleanPlan</code> artifacts directly in code or CI:</p>
@@ -961,6 +986,56 @@
 * <strong>No silent <code>.to_pandas()</code> conversions:</strong> Passing a <code>pl.LazyFrame</code> or <code>pl.DataFrame</code> executes 100% inside Polars.
 * <strong>No Python row loops:</strong> String normalization, null imputation, and IQR clipping compile down to <code>.str.strip_chars()</code>, <code>.fill_null()</code>, and <code>.clip()</code>.
 * <strong>Streaming-compatible deduplication:</strong> When <code>drop_duplicates=True</code>, <code>freshdata</code> emits <code>.unique(maintain_order=False)</code> so Polars streaming pipelines never stall holding row order in RAM.</p>
+<hr />
+<h2 id="known-differences-between-pandas-and-polars">Known differences between pandas and Polars<a class="headerlink" href="#known-differences-between-pandas-and-polars" title="Permanent link">&para;</a></h2>
+<p>The two backends give different results in these cases. <code>tests/test_known_differences.py</code> checks each row.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Case</th>
+<th style="text-align: left;">pandas</th>
+<th style="text-align: left;">Polars</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Currency strings such as <code>"$1,200"</code></td>
+<td style="text-align: left;">Plans <code>parse_currency</code> and gives <code>1200.0</code></td>
+<td style="text-align: left;">Keeps the string</td>
+</tr>
+<tr>
+<td style="text-align: left;">Blank strings (<code>""</code>, <code>"  "</code>)</td>
+<td style="text-align: left;"><code>strip_strings</code> turns them into nulls</td>
+<td style="text-align: left;"><code>strip_strings</code> keeps <code>""</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Fill values and IQR fences</td>
+<td style="text-align: left;">Computed after earlier steps such as <code>drop_nulls</code> and <code>drop_duplicates</code></td>
+<td style="text-align: left;">Computed on the input frame</td>
+</tr>
+<tr>
+<td style="text-align: left;">Row order after <code>drop_duplicates</code></td>
+<td style="text-align: left;">Keeps the first row of each group, in order</td>
+<td style="text-align: left;">No fixed order (<code>unique(maintain_order=False)</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Replaying a plan on new data</td>
+<td style="text-align: left;">Uses the fill value stored in the plan</td>
+<td style="text-align: left;">Computes the fill value again on the new data</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>CleanReport</code> for a LazyFrame</td>
+<td style="text-align: left;">Not applicable</td>
+<td style="text-align: left;"><code>original_rows</code> and <code>cleaned_rows</code> are <code>0</code>, because freshdata does not run a query to count rows</td>
+</tr>
+<tr>
+<td style="text-align: left;">A pandas-made plan with <code>parse_currency</code>, applied to a LazyFrame</td>
+<td style="text-align: left;">Not applicable</td>
+<td style="text-align: left;"><code>apply_plan</code> runs one query (<code>collect()</code>) to check that each value is a currency string. If one is not, it skips the column. A Polars-made plan has no <code>parse_currency</code> step, so it stays fully lazy</td>
+</tr>
+</tbody>
+</table>
+<p>If you need the same result on both backends, use the same backend for planning and applying, and check the plan before you apply it.</p>
 <hr />
 <h2 id="upgrading-from-v2x">Upgrading from v2.x<a class="headerlink" href="#upgrading-from-v2x" title="Permanent link">&para;</a></h2>
 <p>If you are upgrading from <code>freshdata</code> 2.x (<code>freshdata-cleaner</code>), run the included <code>libcst</code> codemod to rewrite legacy wrappers (<code>clean_csv</code>, <code>fill_missing</code>, <code>compare_plans</code>, etc.) into the v3.0 core API:</p>
