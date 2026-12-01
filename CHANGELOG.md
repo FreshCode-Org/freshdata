@@ -6,6 +6,14 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `parse_currency` no longer turns non-currency values into numbers or nulls (#533, #538).
+  `suggest_plan` skips a column with any value that is not a currency amount, and
+  `apply_plan` skips the action when the new data has such a value, so `"REF-9921"`
+  stays `"REF-9921"` instead of becoming `-9921.0`. On a Polars LazyFrame, this check
+  runs one query on the parse_currency columns inside `apply_plan`.
+
 ## [3.0.0] - 2026-11-28
 
 3.0 replaces the 2.x API with a small plan-and-apply core for pandas and
@@ -65,7 +73,6 @@ Polars. Code written for 2.x needs changes. `freshdata-migrate` (install
   `id_columns`, and a negative `iqr_factor`. Options with no effect
   (`strategy`, most `role` values, `default_outliers="auto"`) warn.
 - pandas `clean()` is about 33% faster on string-heavy frames.
-- Mixed-type columns containing non-currency values are no longer currency-parsed.
 
 ### Fixed
 
