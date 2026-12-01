@@ -71,3 +71,23 @@ def test_row_order_after_drop_duplicates():
     assert fd.apply_plan(pd.DataFrame(data), fd.suggest_plan(pd.DataFrame(data), cfg), cfg)["k"].tolist() == [3, 1, 2]
     lf = pl.LazyFrame(data)
     assert "UNIQUE[maintain_order: false" in fd.apply_plan(lf, fd.suggest_plan(lf, cfg), cfg).explain()
+
+
+def _count_collects(monkeypatch, lf, plan):
+    calls = []
+    real = pl.LazyFrame.collect
+    monkeypatch.setattr(pl.LazyFrame, "collect", lambda self, *a, **k: calls.append(1) or real(self, *a, **k))
+    out = fd.apply_plan(lf, plan)
+    assert isinstance(out, pl.LazyFrame)
+    return len(calls)
+
+
+def test_pandas_plan_with_currency_runs_one_query_on_a_lazyframe(monkeypatch):
+    assert "pandas-made plan" in SECTION
+    assert "Polars-made plan" in README.split("---", 1)[0]
+    data = {"price": ["$10.00", "$20.00", "$30.00"]}
+    pandas_plan = fd.suggest_plan(pd.DataFrame(data))
+    polars_plan = fd.suggest_plan(pl.DataFrame(data))
+    assert "parse_currency" in [a.action for a in pandas_plan.actions]
+    assert _count_collects(monkeypatch, pl.LazyFrame(data), pandas_plan) == 1
+    assert _count_collects(monkeypatch, pl.LazyFrame(data), polars_plan) == 0
