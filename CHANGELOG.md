@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.0.1] - 2026-12-01
+
 ### Fixed
 
 - `parse_currency` no longer turns non-currency values into numbers or nulls (#533, #538).
