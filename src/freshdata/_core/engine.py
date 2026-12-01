@@ -36,13 +36,15 @@ def apply_plan(
     return_report: bool = False,
 ) -> Any:
     cfg = config or CleanConfig()
-    cleaned: Any = resolve_backend(df).apply_plan(df, plan, cfg)
+    backend = resolve_backend(df)
+    cleaned: Any = backend.apply_plan(df, plan, cfg)
     if return_report:
         orig_r = 0 if type(df).__name__ == "LazyFrame" else len(df)
         clean_r = 0 if type(cleaned).__name__ == "LazyFrame" else len(cleaned)
         orig_c = _column_count(df)
         clean_c = _column_count(cleaned)
-        rep = CleanReport(orig_r, clean_r, orig_c, clean_c, plan.actions)
+        applied = tuple(a for a in plan.actions if not any(a is s for s in backend.skipped))
+        rep = CleanReport(orig_r, clean_r, orig_c, clean_c, applied)
         return cleaned, rep
     return cleaned
 
