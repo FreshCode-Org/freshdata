@@ -42,6 +42,16 @@ def _reject(a: ActionRecord, cfg: CleanConfig, backend: str, reason: str = "unkn
         raise ValueError(f"{msg}. Fix the plan, or set CleanConfig(strict_backend=False) to skip it with a warning.")
     warnings.warn(f"{msg}. Skipped.", UserWarning, stacklevel=4)
 
+def _skip_currency(a: ActionRecord, col: str, skipped: list[ActionRecord]) -> None:
+    """Record and warn that a replayed parse_currency step left the column unchanged."""
+    skipped.append(a)
+    warnings.warn(
+        f"parse_currency skipped on column {col!r}: it has values that are not currency strings. "
+        "The column is unchanged.",
+        UserWarning,
+        stacklevel=4,
+    )
+
 def _bounds(a: ActionRecord) -> tuple[float, float] | None:
     lower, upper = a.parameters.get("lower"), a.parameters.get("upper")
     if isinstance(lower, Real) and isinstance(upper, Real):
@@ -86,6 +96,7 @@ class PandasBackend:
 
     def apply_plan(self, df: pd.DataFrame, plan: CleanPlan, cfg: CleanConfig) -> pd.DataFrame:
         out = df.copy()
+        self.skipped: list[ActionRecord] = []
         # Execute explicitly planned actions
         renames = {}
         for a in plan.actions:
@@ -120,6 +131,7 @@ class PandasBackend:
                     & ~text.str.fullmatch(CURRENCY_REGEX)
                 )
                 if invalid_mask.any():
+                    _skip_currency(a, col, self.skipped)
                     continue
                 cleaned = s.astype(str).str.replace(
                     r"[^\d.-]", "", regex=True
@@ -279,6 +291,7 @@ class PolarsBackend:
     def apply_plan(self, df: pl.DataFrame | pl.LazyFrame, plan: CleanPlan, cfg: CleanConfig) -> pl.DataFrame | pl.LazyFrame:
         import polars as pl
 
+        self.skipped: list[ActionRecord] = []
         cur = df
         # 1. Renames
         renames = {a.column: a.parameters["to"] for a in plan.actions if a.stage == "column_names" and a.action == "normalize_name"}
@@ -319,6 +332,7 @@ class PolarsBackend:
                 else:
                     has_invalid = validation.item()
                 if has_invalid:
+                    _skip_currency(a, col_name, self.skipped)
                     continue
                 exprs[col_name] = (
                     expr.cast(pl.String)

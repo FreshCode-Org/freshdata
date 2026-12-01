@@ -14,6 +14,13 @@ adheres to [Semantic Versioning](https://semver.org/).
   stays `"REF-9921"` instead of becoming `-9921.0`. On a Polars LazyFrame, this check
   runs one query on the parse_currency columns inside `apply_plan`.
 
+### Changed
+
+- When `apply_plan` skips a replayed `parse_currency` step, it now warns
+  (`UserWarning`, naming the column), and `CleanReport.actions` leaves the step
+  out. Before, the report listed the step as applied although the column was
+  unchanged.
+
 ## [3.0.0] - 2026-11-28
 
 3.0 replaces the 2.x API with a small plan-and-apply core for pandas and
