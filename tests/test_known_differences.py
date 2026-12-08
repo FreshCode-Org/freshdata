@@ -51,6 +51,13 @@ def test_fill_values_and_fences_see_the_input_frame_on_polars():
     assert pl_out["b"].to_list() == [100.0, 2.0]  # median of b in the input
 
 
+def test_clip_on_an_integer_column():
+    assert "`clip_iqr` on an integer column" in SECTION
+    pd_out, pl_out = _both({"n": [1, 2, 3, 4, 50]}, fd.CleanConfig(default_outliers="clip", iqr_factor=0.25))
+    assert pd_out["n"].tolist() == [1.5, 2.0, 3.0, 4.0, 4.5]  # the plan fences are 1.5 and 4.5
+    assert pl_out["n"].to_list() == [1, 2, 3, 4, 4]
+
+
 def test_replaying_a_plan_on_new_data():
     assert "Replaying a plan" in SECTION
     old, new = {"x": [1.0, 2.0, None]}, {"x": [100.0, 200.0, None]}
