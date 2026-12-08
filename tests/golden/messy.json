@@ -1,0 +1,603 @@
+{
+ "pandas": {
+  "frame": {
+   "discount": [
+    0.0,
+    0.1,
+    0.144444444444,
+    0.05,
+    0.9,
+    0.0,
+    0.144444444444,
+    0.1,
+    0.0,
+    0.05,
+    0.1
+   ],
+   "discount_outlier": [
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "notes": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "orderid": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111
+   ],
+   "qty": [
+    1.0,
+    2.0,
+    2.0,
+    4.0,
+    4.5,
+    3.0,
+    2.0,
+    2.0,
+    1.0,
+    2.0,
+    3.0
+   ],
+   "region": [
+    "North",
+    "south",
+    null,
+    null,
+    null,
+    "East",
+    "east",
+    "North",
+    "N/A",
+    "West",
+    "West"
+   ],
+   "target": [
+    1.0,
+    0.0,
+    1.0,
+    null,
+    0.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0
+   ],
+   "unit_price": [
+    50.0,
+    15.0,
+    7.25,
+    16.5,
+    40.0,
+    3.0,
+    18.0,
+    22.0,
+    9.0,
+    11.0,
+    30.0
+   ],
+   "weight_kg": [
+    1.5,
+    2.5,
+    2.0,
+    1.0,
+    3.0,
+    2.5,
+    2.0,
+    1.5,
+    2.0,
+    2.5,
+    3.625
+   ]
+  },
+  "plan": {
+   "actions": [
+    {
+     "action": "normalize_name",
+     "column": "Order-ID",
+     "parameters": {
+      "to": "orderid"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "normalize_name",
+     "column": " Unit Price ($)",
+     "parameters": {
+      "to": "unit_price"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "normalize_name",
+     "column": "Qty",
+     "parameters": {
+      "to": "qty"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "normalize_name",
+     "column": "Discount %",
+     "parameters": {
+      "to": "discount"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "normalize_name",
+     "column": "Region",
+     "parameters": {
+      "to": "region"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "normalize_name",
+     "column": "Notes",
+     "parameters": {
+      "to": "notes"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "normalize_name",
+     "column": "Weight (kg)",
+     "parameters": {
+      "to": "weight_kg"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "strip_strings",
+     "column": "unit_price",
+     "parameters": {},
+     "rationale": "",
+     "rows_affected": 1,
+     "stage": "strings"
+    },
+    {
+     "action": "strip_strings",
+     "column": "region",
+     "parameters": {},
+     "rationale": "",
+     "rows_affected": 5,
+     "stage": "strings"
+    },
+    {
+     "action": "strip_strings",
+     "column": "notes",
+     "parameters": {},
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "strings"
+    },
+    {
+     "action": "parse_currency",
+     "column": "unit_price",
+     "parameters": {
+      "target_dtype": "float64"
+     },
+     "rationale": "",
+     "rows_affected": 11,
+     "stage": "dtypes"
+    },
+    {
+     "action": "drop_duplicates",
+     "column": "*",
+     "parameters": {},
+     "rationale": "",
+     "rows_affected": 1,
+     "stage": "duplicates"
+    },
+    {
+     "action": "impute_median",
+     "column": "unit_price",
+     "parameters": {
+      "value": 16.5
+     },
+     "rationale": "",
+     "rows_affected": 1,
+     "stage": "missing"
+    },
+    {
+     "action": "impute_mode",
+     "column": "qty",
+     "parameters": {
+      "value": 2.0
+     },
+     "rationale": "",
+     "rows_affected": 2,
+     "stage": "missing"
+    },
+    {
+     "action": "impute_mean",
+     "column": "discount",
+     "parameters": {
+      "value": 0.144444444444
+     },
+     "rationale": "",
+     "rows_affected": 2,
+     "stage": "missing"
+    },
+    {
+     "action": "clip_iqr",
+     "column": "orderid",
+     "parameters": {
+      "lower": 96.0,
+      "upper": 116.0
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "outliers"
+    },
+    {
+     "action": "clip_iqr",
+     "column": "unit_price",
+     "parameters": {
+      "lower": -14.0,
+      "upper": 50.0
+     },
+     "rationale": "",
+     "rows_affected": 1,
+     "stage": "outliers"
+    },
+    {
+     "action": "clip_iqr",
+     "column": "qty",
+     "parameters": {
+      "lower": 0.5,
+      "upper": 4.5
+     },
+     "rationale": "",
+     "rows_affected": 1,
+     "stage": "outliers"
+    },
+    {
+     "action": "flag_iqr",
+     "column": "discount",
+     "parameters": {
+      "lower": -0.120833333333,
+      "upper": 0.268055555556
+     },
+     "rationale": "",
+     "rows_affected": 1,
+     "stage": "outliers"
+    },
+    {
+     "action": "clip_iqr",
+     "column": "weight_kg",
+     "parameters": {
+      "lower": 0.625,
+      "upper": 3.625
+     },
+     "rationale": "",
+     "rows_affected": 1,
+     "stage": "outliers"
+    }
+   ]
+  }
+ },
+ "polars": {
+  "frame": {
+   "discount": [
+    0.0,
+    0.1,
+    0.135,
+    0.05,
+    0.9,
+    0.0,
+    0.135,
+    0.1,
+    0.0,
+    0.05,
+    0.1
+   ],
+   "discount_outlier": [
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "notes": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "orderid": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111
+   ],
+   "qty": [
+    1,
+    2,
+    2,
+    4,
+    4,
+    3,
+    2,
+    2,
+    1,
+    2,
+    3
+   ],
+   "region": [
+    "North",
+    "south",
+    "",
+    null,
+    "",
+    "East",
+    "east",
+    "North",
+    "N/A",
+    "West",
+    "West"
+   ],
+   "target": [
+    1.0,
+    0.0,
+    1.0,
+    null,
+    0.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0
+   ],
+   "unit_price": [
+    "$1,200.50",
+    "$15",
+    "$7.25",
+    null,
+    "$40",
+    "$3",
+    "$18",
+    "$22",
+    "$9",
+    "$11",
+    "$30"
+   ],
+   "weight_kg": [
+    1.5,
+    2.5,
+    2.0,
+    1.0,
+    3.0,
+    2.5,
+    2.0,
+    1.5,
+    2.0,
+    2.5,
+    3.4375
+   ]
+  },
+  "plan": {
+   "actions": [
+    {
+     "action": "normalize_name",
+     "column": "Order-ID",
+     "parameters": {
+      "to": "orderid"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "normalize_name",
+     "column": " Unit Price ($)",
+     "parameters": {
+      "to": "unit_price"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "strip_strings",
+     "column": "unit_price",
+     "parameters": {},
+     "rationale": "rows_affected not computed on Polars: counting needs a per-cell string pass",
+     "rows_affected": 0,
+     "stage": "strings"
+    },
+    {
+     "action": "normalize_name",
+     "column": "Qty",
+     "parameters": {
+      "to": "qty"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "impute_mode",
+     "column": "qty",
+     "parameters": {},
+     "rationale": "",
+     "rows_affected": 2,
+     "stage": "missing"
+    },
+    {
+     "action": "normalize_name",
+     "column": "Discount %",
+     "parameters": {
+      "to": "discount"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "impute_mean",
+     "column": "discount",
+     "parameters": {},
+     "rationale": "",
+     "rows_affected": 2,
+     "stage": "missing"
+    },
+    {
+     "action": "normalize_name",
+     "column": "Region",
+     "parameters": {
+      "to": "region"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "strip_strings",
+     "column": "region",
+     "parameters": {},
+     "rationale": "rows_affected not computed on Polars: counting needs a per-cell string pass",
+     "rows_affected": 0,
+     "stage": "strings"
+    },
+    {
+     "action": "normalize_name",
+     "column": "Notes",
+     "parameters": {
+      "to": "notes"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "normalize_name",
+     "column": "Weight (kg)",
+     "parameters": {
+      "to": "weight_kg"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "clip_iqr",
+     "column": "orderid",
+     "parameters": {
+      "lower": 95.5,
+      "upper": 117.5
+     },
+     "rationale": "rows_affected not computed on Polars: counting needs a second pass against the IQR fences",
+     "rows_affected": 0,
+     "stage": "outliers"
+    },
+    {
+     "action": "clip_iqr",
+     "column": "qty",
+     "parameters": {
+      "lower": 0.5,
+      "upper": 4.5
+     },
+     "rationale": "rows_affected not computed on Polars: counting needs a second pass against the IQR fences",
+     "rows_affected": 0,
+     "stage": "outliers"
+    },
+    {
+     "action": "flag_iqr",
+     "column": "discount",
+     "parameters": {
+      "lower": -0.069375,
+      "upper": 0.215625
+     },
+     "rationale": "rows_affected not computed on Polars: counting needs a second pass against the IQR fences",
+     "rows_affected": 0,
+     "stage": "outliers"
+    },
+    {
+     "action": "clip_iqr",
+     "column": "weight_kg",
+     "parameters": {
+      "lower": 0.9375,
+      "upper": 3.4375
+     },
+     "rationale": "rows_affected not computed on Polars: counting needs a second pass against the IQR fences",
+     "rows_affected": 0,
+     "stage": "outliers"
+    },
+    {
+     "action": "drop_duplicates",
+     "column": "*",
+     "parameters": {},
+     "rationale": "rows_affected not computed on Polars: counting needs a full-row hash",
+     "rows_affected": 0,
+     "stage": "duplicates"
+    }
+   ]
+  }
+ }
+}
