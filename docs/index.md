@@ -1,7 +1,7 @@
 ---
 title: freshdata
 description: >-
-  Dry-run cleaning plans for pandas and Polars DataFrames and LazyFrames.
+  Dry-run data repair plans for Polars and pandas—compiled into native expressions without silent mutations.
   Review the plan, then apply it. A LazyFrame stays lazy.
 keywords: polars lazyframe cleaning, pandas data cleaning, dry-run cleaning plan, freshdata
 ---
