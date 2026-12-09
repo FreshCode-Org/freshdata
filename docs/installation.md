@@ -6,21 +6,16 @@ keywords: install freshdata, pip install freshdata-cleaner, polars data cleaning
 
 # Installation
 
-freshdata needs Python 3.10 or later. It installs pandas (2.0 or later) and NumPy.
-
-## pandas only
+freshdata needs Python 3.10 or later. It installs pandas (2.0 or later), Polars
+(1.0 or later) and NumPy.
 
 ```bash
 pip install freshdata-cleaner
 ```
 
-## pandas and Polars
-
-The Polars backend needs the `polars` extra. It installs Polars and PyArrow.
-
-```bash
-pip install "freshdata-cleaner[polars]"
-```
+The older line `pip install "freshdata-cleaner[polars]"` still works and installs
+the same packages. It does not install PyArrow. freshdata does not use PyArrow.
+If your code calls `to_pandas()` on a Polars frame, install `pyarrow` yourself.
 
 ## Check the install
 

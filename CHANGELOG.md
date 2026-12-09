@@ -8,6 +8,11 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Polars is now a required dependency. `pip install freshdata-cleaner` installs
+  pandas and Polars, so the README quickstart runs after that one command. The
+  `polars` extra stays as an empty name, so `pip install "freshdata-cleaner[polars]"`
+  still works. It no longer installs PyArrow, which freshdata does not import.
+  If your code calls `to_pandas()` on a Polars frame, install `pyarrow` yourself.
 - The PyPI summary and the docs site description now use the README pitch line.
 
 ### Documentation
