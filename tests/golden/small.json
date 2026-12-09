@@ -116,6 +116,24 @@
      "rows_affected": 1,
      "stage": "outliers"
     }
+   ],
+   "rename_map": [
+    [
+     "Customer ID",
+     "customer_id"
+    ],
+    [
+     "Signup Age",
+     "signup_age"
+    ],
+    [
+     "Segment",
+     "segment"
+    ],
+    [
+     "Invoice Total",
+     "invoice_total"
+    ]
    ]
   }
  },
@@ -234,6 +252,24 @@
      "rows_affected": 0,
      "stage": "duplicates"
     }
+   ],
+   "rename_map": [
+    [
+     "Customer ID",
+     "customer_id"
+    ],
+    [
+     "Signup Age",
+     "signup_age"
+    ],
+    [
+     "Segment",
+     "segment"
+    ],
+    [
+     "Invoice Total",
+     "invoice_total"
+    ]
    ]
   }
  }

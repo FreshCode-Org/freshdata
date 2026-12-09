@@ -6,6 +6,19 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `CleanPlan.rename_map`: plans now record their column renames explicitly as
+  `(original, normalized)` pairs. `suggest_plan` populates it, and it is the
+  authoritative rename record when set; plans that only carry renames inside
+  `column_names` actions keep working unchanged.
+- `CleanPlan.resolve_column(name)` maps an original or a normalized column
+  name to the name the column carries after the plan's renames, so custom
+  plans may target either spelling (`" First Name "` and `"first_name"` both
+  resolve). Actions that target a column no spelling of exists are still
+  rejected loudly, never silently skipped.
+- `CleanPlan.effective_renames()`: the renames a plan applies, as a dict.
+
 ### Changed
 
 - Polars is now a required dependency. `pip install freshdata-cleaner` installs
