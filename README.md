@@ -167,6 +167,7 @@ The two backends give different results in these cases. `tests/test_known_differ
 | Blank strings (`""`, `"  "`) | `strip_strings` turns them into nulls | `strip_strings` keeps `""` |
 | Fill values and IQR fences | Computed after earlier steps such as `drop_nulls` and `drop_duplicates` | Computed on the input frame |
 | Row order after `drop_duplicates` | Keeps the first row of each group, in order | No fixed order (`unique(maintain_order=False)`) |
+| `clip_iqr` on an integer column | Clips to the fences in the plan and gives a float column | Clips to the fences rounded toward zero and keeps the integer type. A plan fence of `1.5` leaves the value `1` unchanged |
 | Replaying a plan on new data | Uses the fill value stored in the plan | Computes the fill value again on the new data |
 | `CleanReport` for a LazyFrame | Not applicable | `original_rows` and `cleaned_rows` are `0`, because freshdata does not run a query to count rows |
 | A pandas-made plan with `parse_currency`, applied to a LazyFrame | Not applicable | `apply_plan` runs one query (`collect()`) to check that each value is a currency string. If one is not, it skips the column. A Polars-made plan has no `parse_currency` step, so it stays fully lazy |

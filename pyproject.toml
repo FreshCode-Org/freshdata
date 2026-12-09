@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "freshdata-cleaner"
 version = "3.0.1"
-description = "Dry-run cleaning plans for pandas and Polars DataFrames and LazyFrames."
+description = "Dry-run data repair plans for Polars and pandas—compiled into native expressions without silent mutations."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }

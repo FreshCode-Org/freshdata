@@ -2,7 +2,7 @@ site_name: freshdata
 site_url: https://freshcode-org.github.io/freshdata/
 site_author: Johnny Wilson Dougherty
 site_description: >-
-  Dry-run cleaning plans for pandas and Polars DataFrames and LazyFrames.
+  Dry-run data repair plans for Polars and pandas—compiled into native expressions without silent mutations.
 repo_name: FreshCode-Org/freshdata
 repo_url: https://github.com/FreshCode-Org/freshdata
 edit_uri: edit/main/docs/

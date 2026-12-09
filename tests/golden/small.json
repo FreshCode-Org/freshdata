@@ -1,0 +1,240 @@
+{
+ "pandas": {
+  "frame": {
+   "churned": [
+    0,
+    1,
+    0,
+    0,
+    1
+   ],
+   "customer_id": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "invoice_total": [
+    12.5,
+    9.0,
+    11.0,
+    10.5,
+    14.0
+   ],
+   "segment": [
+    "retail",
+    "b2b",
+    "retail",
+    null,
+    "b2b"
+   ],
+   "signup_age": [
+    34.0,
+    37.5,
+    29.0,
+    51.5,
+    41.0
+   ]
+  },
+  "plan": {
+   "actions": [
+    {
+     "action": "normalize_name",
+     "column": "Customer ID",
+     "parameters": {
+      "to": "customer_id"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "normalize_name",
+     "column": "Signup Age",
+     "parameters": {
+      "to": "signup_age"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "normalize_name",
+     "column": "Segment",
+     "parameters": {
+      "to": "segment"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "normalize_name",
+     "column": "Invoice Total",
+     "parameters": {
+      "to": "invoice_total"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "strip_strings",
+     "column": "segment",
+     "parameters": {},
+     "rationale": "",
+     "rows_affected": 2,
+     "stage": "strings"
+    },
+    {
+     "action": "drop_duplicates",
+     "column": "*",
+     "parameters": {},
+     "rationale": "",
+     "rows_affected": 1,
+     "stage": "duplicates"
+    },
+    {
+     "action": "impute_median",
+     "column": "signup_age",
+     "parameters": {
+      "value": 37.5
+     },
+     "rationale": "",
+     "rows_affected": 1,
+     "stage": "missing"
+    },
+    {
+     "action": "clip_iqr",
+     "column": "signup_age",
+     "parameters": {
+      "lower": 23.5,
+      "upper": 51.5
+     },
+     "rationale": "",
+     "rows_affected": 1,
+     "stage": "outliers"
+    }
+   ]
+  }
+ },
+ "polars": {
+  "frame": {
+   "churned": [
+    0,
+    1,
+    0,
+    0,
+    1
+   ],
+   "customer_id": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "invoice_total": [
+    12.5,
+    9.0,
+    11.0,
+    10.5,
+    14.0
+   ],
+   "segment": [
+    "retail",
+    "b2b",
+    "retail",
+    null,
+    "b2b"
+   ],
+   "signup_age": [
+    34.0,
+    41.0,
+    29.0,
+    48.875,
+    41.0
+   ]
+  },
+  "plan": {
+   "actions": [
+    {
+     "action": "normalize_name",
+     "column": "Customer ID",
+     "parameters": {
+      "to": "customer_id"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "normalize_name",
+     "column": "Signup Age",
+     "parameters": {
+      "to": "signup_age"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "impute_median",
+     "column": "signup_age",
+     "parameters": {},
+     "rationale": "",
+     "rows_affected": 1,
+     "stage": "missing"
+    },
+    {
+     "action": "normalize_name",
+     "column": "Segment",
+     "parameters": {
+      "to": "segment"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "strip_strings",
+     "column": "segment",
+     "parameters": {},
+     "rationale": "rows_affected not computed on Polars: counting needs a per-cell string pass",
+     "rows_affected": 0,
+     "stage": "strings"
+    },
+    {
+     "action": "normalize_name",
+     "column": "Invoice Total",
+     "parameters": {
+      "to": "invoice_total"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "clip_iqr",
+     "column": "signup_age",
+     "parameters": {
+      "lower": 27.875,
+      "upper": 48.875
+     },
+     "rationale": "rows_affected not computed on Polars: counting needs a second pass against the IQR fences",
+     "rows_affected": 0,
+     "stage": "outliers"
+    },
+    {
+     "action": "drop_duplicates",
+     "column": "*",
+     "parameters": {},
+     "rationale": "rows_affected not computed on Polars: counting needs a full-row hash",
+     "rows_affected": 0,
+     "stage": "duplicates"
+    }
+   ]
+  }
+ }
+}

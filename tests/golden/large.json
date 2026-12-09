@@ -1,0 +1,135 @@
+{
+ "polars": {
+  "digest": {
+   "amount.max": 6397777.7215,
+   "amount.min": 0.141,
+   "amount.nulls": 0,
+   "churned.max": 1,
+   "churned.min": 0,
+   "churned.nulls": 0,
+   "note.max_len": 20,
+   "note.nulls": 213271,
+   "order_id.max": 44999999,
+   "order_id.min": 0,
+   "order_id.nulls": 0,
+   "qty.max": 49,
+   "qty.min": 0,
+   "qty.nulls": 0,
+   "rows": 45000000,
+   "score.max": 142857.428571,
+   "score.min": 0.0,
+   "score.nulls": 0
+  },
+  "plan": {
+   "actions": [
+    {
+     "action": "normalize_name",
+     "column": "Order ID",
+     "parameters": {
+      "to": "order_id"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "normalize_name",
+     "column": "Amount",
+     "parameters": {
+      "to": "amount"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "impute_median",
+     "column": "amount",
+     "parameters": {},
+     "rationale": "",
+     "rows_affected": 463914,
+     "stage": "missing"
+    },
+    {
+     "action": "normalize_name",
+     "column": "Score",
+     "parameters": {
+      "to": "score"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "impute_median",
+     "column": "score",
+     "parameters": {},
+     "rationale": "",
+     "rows_affected": 44423,
+     "stage": "missing"
+    },
+    {
+     "action": "normalize_name",
+     "column": "Qty",
+     "parameters": {
+      "to": "qty"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "normalize_name",
+     "column": "Note",
+     "parameters": {
+      "to": "note"
+     },
+     "rationale": "",
+     "rows_affected": 0,
+     "stage": "column_names"
+    },
+    {
+     "action": "strip_strings",
+     "column": "note",
+     "parameters": {},
+     "rationale": "rows_affected not computed on Polars: counting needs a per-cell string pass",
+     "rows_affected": 0,
+     "stage": "strings"
+    },
+    {
+     "action": "clip_iqr",
+     "column": "amount",
+     "parameters": {
+      "lower": -2102766.7545,
+      "upper": 6397777.7215
+     },
+     "rationale": "rows_affected not computed on Polars: counting needs a second pass against the IQR fences",
+     "rows_affected": 0,
+     "stage": "outliers"
+    },
+    {
+     "action": "clip_iqr",
+     "column": "score",
+     "parameters": {
+      "lower": -71287.5,
+      "upper": 214145.071429
+     },
+     "rationale": "rows_affected not computed on Polars: counting needs a second pass against the IQR fences",
+     "rows_affected": 0,
+     "stage": "outliers"
+    },
+    {
+     "action": "clip_iqr",
+     "column": "qty",
+     "parameters": {
+      "lower": -25.5,
+      "upper": 74.5
+     },
+     "rationale": "rows_affected not computed on Polars: counting needs a second pass against the IQR fences",
+     "rows_affected": 0,
+     "stage": "outliers"
+    }
+   ]
+  }
+ }
+}
