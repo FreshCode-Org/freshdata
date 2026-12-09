@@ -91,5 +91,5 @@ FreshData uses a **role-aware decision engine**:
 
 ## Next Steps
 
-* See [Flagship Example 02: Missing Values](https://github.com/FreshCode-Org/freshdata/blob/main/examples/02_missing_values.py).
+* See [Example 01: Missing Values](https://github.com/FreshCode-Org/freshdata/blob/main/examples/01_missing_values.py).
 * Learn about [FreshData Cleaning Engine Rules](../cleaning-engine.md).

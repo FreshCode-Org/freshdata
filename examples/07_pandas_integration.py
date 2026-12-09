@@ -15,7 +15,7 @@ def main() -> None:
     df = pd.DataFrame(
         {
             "Order ID": ["1001", "1002", "1002", "1003"],
-            "Amount($)": ["$19.99", "$5.00", "$5.00", "n/a"],
+            "Amount($)": ["$19.99", "$5.00", "$5.00", "$7.25"],
             "Status": [" shipped ", "PENDING", "PENDING", "shipped"],
         }
     )

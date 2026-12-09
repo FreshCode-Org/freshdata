@@ -1,7 +1,7 @@
 """Outlier detection and handling with freshdata.
 
-In balanced mode freshdata *flags* outliers (adds a `<col>_outlier` column)
-rather than silently removing or capping them. Run:
+By default freshdata leaves outliers unchanged. Set `default_outliers` to flag
+them (adds a `<col>_outlier` column), drop the rows, or clip the values. Run:
 
     python examples/02_outliers.py
 """
@@ -22,19 +22,20 @@ def make_data(seed: int = 1) -> pd.DataFrame:
 def main() -> None:
     df = make_data()
 
-    # Default (balanced) — flag outliers, keep the rows
-    flagged, report = fd.clean(df, return_report=True)
-    print(report.summary())
+    # Flag outliers, keep the rows
+    flagged, report = fd.clean(df, default_outliers="flag", return_report=True)
+    for action in report.actions:
+        print(f"  {action.column}: {action.action} ({action.rows_affected} rows)")
     if "amount_outlier" in flagged.columns:
         print(f"\nFlagged {int(flagged['amount_outlier'].sum())} outliers in 'amount'")
 
     # Explicit removal instead of flagging
-    removed = fd.clean(df, outlier_action="remove", verbose=False)
-    print(f"Rows after outlier_action='remove': {len(removed)} (from {len(df)})")
+    removed = fd.clean(df, default_outliers="drop")
+    print(f"Rows after default_outliers='drop': {len(removed)} (from {len(df)})")
 
-    # Explicit capping (winsorize) — honored even under the balanced default
-    capped = fd.clean(df, outlier_action="cap", verbose=False)
-    print(f"amount max after outlier_action='cap': {capped['amount'].max():.1f} "
+    # Explicit clipping to the IQR fences
+    capped = fd.clean(df, default_outliers="clip")
+    print(f"amount max after default_outliers='clip': {capped['amount'].max():.1f} "
           f"(was {df['amount'].max():.1f})")
 
 

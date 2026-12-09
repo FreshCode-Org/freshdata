@@ -2,7 +2,7 @@
 
 Clean -> encode -> split -> train, with the target protected from leakage. Run:
 
-    pip install "freshdata-cleaner[ml]"
+    pip install freshdata-cleaner scikit-learn
     python examples/05_ml_pipeline.py
 """
 
@@ -40,7 +40,8 @@ def main() -> None:
     clean_df, report = fd.clean(
         raw, id_columns=("customer_id",), target_column="churn", return_report=True
     )
-    print(report.summary())
+    for action in report.actions:
+        print(f"  {action.column}: {action.action} ({action.rows_affected} rows)")
     assert clean_df["churn"].equals(raw["churn"]), "target must be untouched"
 
     # 2. Encode + split + train on AI-ready data

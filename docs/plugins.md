@@ -168,14 +168,7 @@ that the plugin does not mutate its input, that experts/backends only propose fo
 the column/frame they were given, and that nothing exceeds the declared
 `max_risk`.
 
-## 6. Full worked examples
-
-Runnable, contract-passing examples live in the repo:
-
-- [`examples/plugins/custom_comparator/initials_comparator.py`](https://github.com/FreshCode-Org/freshdata/blob/main/examples/plugins/custom_comparator/initials_comparator.py) — initials-agreement ER comparator
-- [`examples/plugins/custom_exporter/markdown_exporter.py`](https://github.com/FreshCode-Org/freshdata/blob/main/examples/plugins/custom_exporter/markdown_exporter.py) — Markdown clean-report exporter
-
-## 7. Security & privacy expectations
+## 6. Security & privacy expectations
 
 - Keep plugins **deterministic and offline** unless you truly need otherwise;
   network plugins are off by default for a reason.

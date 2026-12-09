@@ -91,5 +91,4 @@ By passing `target_column="converted"`, FreshData locks the target feature again
 
 ## Next Steps
 
-* See [Flagship Example 05: ML Preprocessing](https://github.com/FreshCode-Org/freshdata/blob/main/examples/05_ml_preprocessing.py).
-* Explore [Scikit-Learn Pipeline Integration](https://github.com/FreshCode-Org/freshdata/blob/main/examples/integrations/sklearn_pipeline.py).
+* See [Example 05: ML Pipeline](https://github.com/FreshCode-Org/freshdata/blob/main/examples/05_ml_pipeline.py).

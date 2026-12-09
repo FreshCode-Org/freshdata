@@ -2,10 +2,7 @@
 
 PyJanitor is optional; install it alongside FreshData to run this example:
 
-    pip install freshdata-cleaner "pyjanitor<0.32"
-
-FreshData 2.0 supports pandas 1.5-2.x; PyJanitor 0.31 is the compatible line
-verified for this example.
+    pip install freshdata-cleaner pyjanitor
 
 Use PyJanitor for explicit DataFrame reshaping and method-style transforms.
 Use FreshData for evidence-based quality detection, conservative repair, and
@@ -62,12 +59,12 @@ def main() -> None:
     cleaned, clean_report = pyjanitor_then_freshdata(raw)
     print("=== PyJanitor then FreshData ===")
     print(cleaned)
-    print(clean_report.summary())
+    print(f"Actions: {clean_report.total_actions}")
 
     enriched, enriched_report = freshdata_then_pyjanitor(raw)
     print("\n=== FreshData then PyJanitor ===")
     print(enriched)
-    print(enriched_report.summary())
+    print(f"Actions: {enriched_report.total_actions}")
 
 
 if __name__ == "__main__":
