@@ -81,9 +81,43 @@ class ActionRecord:
 @dataclass(frozen=True)
 class CleanPlan:
     actions: tuple[ActionRecord, ...] = ()
+    # (original, normalized) column-name pairs. Authoritative when non-empty;
+    # otherwise the renames encoded in column_names actions are used.
+    rename_map: tuple[tuple[str, str], ...] = ()
+
+    def __post_init__(self) -> None:
+        # runtime input may not match the annotation (same guard as CleanConfig)
+        object.__setattr__(self, "rename_map", tuple((o, n) for o, n in self.rename_map))
+
+    def effective_renames(self) -> dict[str, str]:
+        """The column renames this plan applies, as a ``{original: normalized}`` dict.
+
+        ``rename_map`` is authoritative when set; legacy plans that only carry
+        ``column_names`` actions get the same renames derived from those actions.
+        Keep the two consistent: plans from ``suggest_plan`` always do.
+        """
+        if self.rename_map:
+            return dict(self.rename_map)
+        return {
+            a.column: a.parameters["to"] for a in self.actions
+            if a.stage == "column_names" and a.action == "normalize_name"
+        }
+
+    def resolve_column(self, col_name: str) -> str:
+        """Map an original or normalized column name to its active name.
+
+        Deterministic: an original name resolves to the name the column
+        carries after this plan's renames; a normalized (or unknown) name
+        resolves to itself, so callers can fail loudly on columns that do
+        not exist in the frame.
+        """
+        return self.effective_renames().get(col_name, col_name)
 
     def to_dict(self) -> dict[str, Any]:
-        return {"actions": [a.to_dict() for a in self.actions]}
+        return {
+            "actions": [a.to_dict() for a in self.actions],
+            "rename_map": [list(pair) for pair in self.rename_map],
+        }
 
     def diff(self, other: CleanPlan) -> dict[str, list[Any]]:
         self_map = {(a.stage, a.column, a.action): a for a in self.actions}

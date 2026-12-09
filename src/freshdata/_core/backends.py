@@ -68,6 +68,17 @@ _PANDAS_FILLS = {
     ("missing", "impute_mode"): _first_mode,
 }
 
+def _plan(actions: list[ActionRecord]) -> CleanPlan:
+    """Build a CleanPlan that records its renames explicitly (issue #534)."""
+    return CleanPlan(
+        actions=tuple(actions),
+        rename_map=tuple(
+            (a.column, a.parameters["to"]) for a in actions
+            if a.stage == "column_names" and a.action == "normalize_name"
+        ),
+    )
+
+
 class PandasBackend:
     def profile(self, df: pd.DataFrame) -> ProfileReport:
         cols = {}
@@ -92,16 +103,14 @@ class PandasBackend:
         for stage in (stage_column_names, stage_strings, stage_dtypes, stage_duplicates, stage_missing, stage_outliers):
             cur, act = stage(cur, cfg_eff)
             actions.extend(act)
-        return CleanPlan(actions=tuple(actions))
+        return _plan(actions)
 
     def apply_plan(self, df: pd.DataFrame, plan: CleanPlan, cfg: CleanConfig) -> pd.DataFrame:
         out = df.copy()
         self.skipped: list[ActionRecord] = []
-        # Execute explicitly planned actions
-        renames = {}
-        for a in plan.actions:
-            if a.stage == "column_names" and a.action == "normalize_name":
-                renames[a.column] = a.parameters["to"]
+        # Execute explicitly planned actions. rename_map (when set) is the
+        # authoritative record of the renames; see CleanPlan.effective_renames.
+        renames = plan.effective_renames()
         if renames:
             out = out.rename(columns=renames)
 
@@ -114,7 +123,7 @@ class PandasBackend:
                 out = out[mask].reset_index(drop=True)
                 continue
 
-            col = renames.get(a.column, a.column)
+            col = plan.resolve_column(a.column)
             if col not in out.columns:
                 _reject(a, cfg, "pandas", f"column {col!r} is not in the frame")
                 continue
@@ -262,7 +271,7 @@ class PolarsBackend:
                            base.quantile(0.25, interpolation="linear").alias(f"q25_{i}"),
                            base.quantile(0.75, interpolation="linear").alias(f"q75_{i}")]
         if not stat_exprs:
-            return CleanPlan(actions=tuple(actions))
+            return _plan(actions)
         # One 1-row aggregate query; apply_plan itself never collects.
         stats = df.lazy().select(stat_exprs).collect().row(0, named=True)
         actions = [
@@ -286,15 +295,16 @@ class PolarsBackend:
             actions[-1:-1] = bounded_actions
         else:
             actions += bounded_actions
-        return CleanPlan(actions=tuple(actions))
+        return _plan(actions)
 
     def apply_plan(self, df: pl.DataFrame | pl.LazyFrame, plan: CleanPlan, cfg: CleanConfig) -> pl.DataFrame | pl.LazyFrame:
         import polars as pl
 
         self.skipped: list[ActionRecord] = []
         cur = df
-        # 1. Renames
-        renames = {a.column: a.parameters["to"] for a in plan.actions if a.stage == "column_names" and a.action == "normalize_name"}
+        # 1. Renames. rename_map (when set) is the authoritative record of
+        #    them; see CleanPlan.effective_renames.
+        renames = plan.effective_renames()
         if renames:
             cur = cur.rename(renames)
 
@@ -311,7 +321,7 @@ class PolarsBackend:
             if key == ("duplicates", "drop_duplicates"):
                 dedup = True
                 continue
-            col_name = renames.get(a.column, a.column)
+            col_name = plan.resolve_column(a.column)
             expr = exprs.get(col_name, pl.col(col_name))
             val = a.parameters.get("value")
             if key == ("strings", "strip_strings"):

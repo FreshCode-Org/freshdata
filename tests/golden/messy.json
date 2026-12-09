@@ -318,6 +318,36 @@
      "rows_affected": 1,
      "stage": "outliers"
     }
+   ],
+   "rename_map": [
+    [
+     "Order-ID",
+     "orderid"
+    ],
+    [
+     " Unit Price ($)",
+     "unit_price"
+    ],
+    [
+     "Qty",
+     "qty"
+    ],
+    [
+     "Discount %",
+     "discount"
+    ],
+    [
+     "Region",
+     "region"
+    ],
+    [
+     "Notes",
+     "notes"
+    ],
+    [
+     "Weight (kg)",
+     "weight_kg"
+    ]
    ]
   }
  },
@@ -597,6 +627,36 @@
      "rows_affected": 0,
      "stage": "duplicates"
     }
+   ],
+   "rename_map": [
+    [
+     "Order-ID",
+     "orderid"
+    ],
+    [
+     " Unit Price ($)",
+     "unit_price"
+    ],
+    [
+     "Qty",
+     "qty"
+    ],
+    [
+     "Discount %",
+     "discount"
+    ],
+    [
+     "Region",
+     "region"
+    ],
+    [
+     "Notes",
+     "notes"
+    ],
+    [
+     "Weight (kg)",
+     "weight_kg"
+    ]
    ]
   }
  }
