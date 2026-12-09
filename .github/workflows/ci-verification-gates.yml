@@ -147,11 +147,11 @@ jobs:
           python -m pip install --upgrade pip build
           python -m build --wheel --outdir dist/
 
-      - name: Install the wheel with the extra the README names
+      - name: Install the wheel alone, as the README install line does
         run: |
           python -m venv "$RUNNER_TEMP/readme-venv"
           WHEEL="$(ls "$PWD"/dist/*.whl)"
-          "$RUNNER_TEMP/readme-venv/bin/pip" install "freshdata-cleaner[polars] @ file://$WHEEL"
+          "$RUNNER_TEMP/readme-venv/bin/pip" install "$WHEEL"
 
       - name: Run each README python block (python -I, outside the checkout)
         working-directory: ${{ runner.temp }}

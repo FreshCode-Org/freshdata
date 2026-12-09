@@ -21,10 +21,10 @@ Most automated data-cleaning libraries fail in production for three reasons:
 ## Install
 
 ```bash
-pip install "freshdata-cleaner[polars]"
+pip install freshdata-cleaner
 ```
 
-For pandas only, `pip install freshdata-cleaner` is enough.
+This installs pandas and Polars.
 
 To install the AST codemod tool for upgrading legacy `2.x` scripts:
 

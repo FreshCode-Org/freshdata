@@ -58,7 +58,8 @@ def main() -> int:
         venv.create(venv_dir, with_pip=True)
         py_bin = venv_dir / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 
-        run_cmd([str(py_bin), "-m", "pip", "install", "--quiet", f"{whl_path}[polars]"])
+        # pyarrow is for pl.from_pandas in the smoke test below. freshdata does not need it.
+        run_cmd([str(py_bin), "-m", "pip", "install", "--quiet", str(whl_path), "pyarrow"])
         # Install runtime engine dependencies from local environment site-packages if needed
         smoke_code = """
 import sys, os, pandas as pd

@@ -383,7 +383,7 @@ def resolve_backend(df: Any) -> PandasBackend | PolarsBackend:
             import polars as pl
         except ImportError as exc:
             raise ImportError(
-                "Polars frames need the polars extra: pip install 'freshdata-cleaner[polars]'"
+                "Polars is not installed. Run: pip install polars"
             ) from exc
         if isinstance(df, (pl.DataFrame, pl.LazyFrame)):
             return PolarsBackend()
