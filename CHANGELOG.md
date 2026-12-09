@@ -6,6 +6,23 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The PyPI summary and the docs site description now use the README pitch line.
+
+### Documentation
+
+- "Known differences between pandas and Polars" has a new row: `clip_iqr` on an
+  integer column. Polars clips to the fences rounded toward zero and keeps the
+  integer type. pandas clips to the plan fences and gives a float column. The
+  behavior is unchanged.
+
+### Tests
+
+- Golden `CleanPlan` snapshots on three fixed datasets (small, messy, and a
+  generated 2.15 GiB Parquet file marked `large`), and a Hypothesis test that
+  checks pandas and Polars give the same plan and frame.
+
 ## [3.0.1] - 2026-12-01
 
 ### Fixed
