@@ -12,6 +12,8 @@ adheres to [Semantic Versioning](https://semver.org/).
   Its 4 methods (`profile`, `suggest_plan`, `apply_plan`, `clean`) call the functions of the
   same name, so `lf.fresh.suggest_plan()` equals `fd.suggest_plan(lf)`. `import freshdata`
   registers it, and so `import freshdata` now imports Polars when Polars is installed.
+  On a pandas frame with a column named `fresh`, `df.fresh` is now the namespace. Use
+  `df["fresh"]` for the column.
 
 ## [3.1.0] - 2026-12-10
 

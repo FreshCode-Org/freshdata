@@ -40,6 +40,11 @@ of the same name with the frame as the first argument.
 A type checker does not see `frame.fresh`, because pandas and Polars add the
 attribute at run time.
 
+If a pandas frame has a column named `fresh`, then after `import freshdata` the
+attribute `df.fresh` is the namespace, not the column. Read and write that column
+with `df["fresh"]`. The assignment `df.fresh = values` does not change the column,
+and pandas gives no warning.
+
 ## Configuration
 
 ::: freshdata.CleanConfig

@@ -77,6 +77,8 @@ def test_column_named_fresh_is_still_reachable():
     df = pd.DataFrame({"fresh": [1.0, None, 3.0]})
     assert df["fresh"].tolist()[0] == 1.0
     assert df.fresh.profile().column_count == 1
+    # Documented in docs/api-reference.md: attribute access gives the namespace, not the column.
+    assert type(df.fresh).__name__ == "FreshNamespace"
 
 
 def test_pandas_accessor_works_without_polars():
@@ -88,3 +90,56 @@ def test_pandas_accessor_works_without_polars():
     )
     src = Path(__file__).resolve().parents[1] / "src"
     subprocess.run([sys.executable, "-c", code], check=True, env={"PYTHONPATH": str(src)})
+
+
+def test_reload_then_register_gives_no_warning():
+    import importlib
+
+    import freshdata._core.namespaces as namespaces
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        importlib.reload(namespaces).register()
+        importlib.reload(fd)
+
+
+def test_import_after_a_module_purge_gives_no_warning():
+    code = (
+        "import sys, warnings\n"
+        "import freshdata\n"
+        "for name in [n for n in sys.modules if n.startswith('freshdata')]:\n"
+        "    del sys.modules[name]\n"
+        "warnings.simplefilter('error')\n"
+        "import freshdata\n"
+        "import pandas as pd\n"
+        "assert pd.DataFrame({'a': [1.0]}).fresh.profile().column_count == 1\n"
+    )
+    src = Path(__file__).resolve().parents[1] / "src"
+    subprocess.run([sys.executable, "-c", code], check=True, env={"PYTHONPATH": str(src)})
+
+
+@pytest.mark.parametrize("make", MAKERS)
+def test_apply_plan_report_pair_has_the_cleaned_frame(make):
+    plan = fd.suggest_plan(make(DATA), CFG)
+    got, _ = make(DATA).fresh.apply_plan(plan, CFG, return_report=True)
+    want = fd.apply_plan(make(DATA), plan, CFG)
+    assert type(got) is type(want)
+    pd.testing.assert_frame_equal(_as_pandas(got), _as_pandas(want))
+
+
+@pytest.mark.parametrize("make", MAKERS)
+def test_apply_plan_passes_the_config(make):
+    plan = fd.CleanPlan((fd.ActionRecord("bogus", "Signup Age", "no_such_action"),))
+    with pytest.warns(UserWarning, match="Skipped"):
+        make(DATA).fresh.apply_plan(plan, fd.CleanConfig(strict_backend=False))
+
+
+@pytest.mark.parametrize("make", MAKERS)
+def test_clean_passes_the_config(make):
+    pd.testing.assert_frame_equal(_as_pandas(make(DATA).fresh.clean(CFG)), _as_pandas(fd.clean(make(DATA), CFG)))
+
+
+@pytest.mark.parametrize("make", MAKERS)
+def test_clean_returns_the_report_pair(make):
+    _, report = make(DATA).fresh.clean(CFG, return_report=True)
+    assert report == fd.clean(make(DATA), CFG, return_report=True)[1]

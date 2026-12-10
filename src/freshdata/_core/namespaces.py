@@ -14,8 +14,6 @@ import pandas as pd
 from freshdata._core.engine import apply_plan, clean, profile, suggest_plan
 from freshdata._core.models import CleanConfig, CleanPlan, ProfileReport
 
-_registered = False
-
 
 class FreshNamespace:
     def __init__(self, frame: Any) -> None:
@@ -38,16 +36,31 @@ class FreshNamespace:
         return clean(self._frame, config, return_report=return_report, **overrides)
 
 
+def _is_ours(frame_type: type) -> bool:
+    """True when ``frame_type.fresh`` is already a freshdata namespace.
+
+    The check is by name, not identity: a reload makes a new class object.
+    """
+    existing = getattr(frame_type, "fresh", None)
+    return (
+        getattr(existing, "__name__", None) == "FreshNamespace"
+        and getattr(existing, "__module__", None) == __name__
+    )
+
+
 def register() -> None:
-    """Attach ``fresh`` to pandas and Polars frames. A second call does nothing."""
-    global _registered
-    if _registered:
-        return
-    _registered = True
-    pd.api.extensions.register_dataframe_accessor("fresh")(FreshNamespace)
+    """Attach ``fresh`` to pandas and Polars frames. A second call does nothing.
+
+    If another library owns the name ``fresh``, pandas and Polars warn and
+    freshdata takes the name.
+    """
+    if not _is_ours(pd.DataFrame):
+        pd.api.extensions.register_dataframe_accessor("fresh")(FreshNamespace)
     try:
         import polars as pl
     except ImportError:
         return
-    pl.api.register_lazyframe_namespace("fresh")(FreshNamespace)
-    pl.api.register_dataframe_namespace("fresh")(FreshNamespace)
+    if not _is_ours(pl.LazyFrame):
+        pl.api.register_lazyframe_namespace("fresh")(FreshNamespace)
+    if not _is_ours(pl.DataFrame):
+        pl.api.register_dataframe_namespace("fresh")(FreshNamespace)
