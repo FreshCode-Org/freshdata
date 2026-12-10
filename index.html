@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Dry-run cleaning plans for pandas and Polars DataFrames and LazyFrames. Review the plan, then apply it. A LazyFrame stays lazy.">
+        <meta name="description" content="Dry-run data repair plans for Polars and pandas—compiled into native expressions without silent mutations. Review the plan, then apply it. A LazyFrame stays lazy.">
       
       
         <meta name="author" content="Johnny Wilson Dougherty">
@@ -65,7 +65,7 @@
   
   
 
-  <meta name="description" content="Dry-run cleaning plans for pandas and Polars DataFrames and LazyFrames. Review the plan, then apply it. A LazyFrame stays lazy.">
+  <meta name="description" content="Dry-run data repair plans for Polars and pandas—compiled into native expressions without silent mutations. Review the plan, then apply it. A LazyFrame stays lazy.">
   
   <meta name="keywords" content="polars lazyframe cleaning, pandas data cleaning, dry-run cleaning plan, freshdata">
   
@@ -73,14 +73,14 @@
   <!-- OpenGraph -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="freshdata">
-  <meta property="og:description" content="Dry-run cleaning plans for pandas and Polars DataFrames and LazyFrames. Review the plan, then apply it. A LazyFrame stays lazy.">
+  <meta property="og:description" content="Dry-run data repair plans for Polars and pandas—compiled into native expressions without silent mutations. Review the plan, then apply it. A LazyFrame stays lazy.">
   <meta property="og:url" content="https://freshcode-org.github.io/freshdata/">
   <meta property="og:site_name" content="freshdata">
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="freshdata">
-  <meta name="twitter:description" content="Dry-run cleaning plans for pandas and Polars DataFrames and LazyFrames. Review the plan, then apply it. A LazyFrame stays lazy.">
+  <meta name="twitter:description" content="Dry-run data repair plans for Polars and pandas—compiled into native expressions without silent mutations. Review the plan, then apply it. A LazyFrame stays lazy.">
 
   <link rel="canonical" href="https://freshcode-org.github.io/freshdata/">
 
@@ -796,9 +796,9 @@
 * <strong><code>fd.apply_plan(lf, plan)</code></strong> compiles those approved actions into pure, fused Polars expressions (<code>pl.Expr</code>)—requiring <strong>zero Python UDFs</strong>. A <code>LazyFrame</code> in stays a <code>LazyFrame</code> out, and a Polars-made plan needs <strong>zero <code>.collect()</code> calls</strong>. (A pandas-made plan with <code>parse_currency</code> runs one query over that column, see <a href="#known-differences-between-pandas-and-polars">Known differences</a>.)</p>
 <hr />
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"freshdata-cleaner[polars]"</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>freshdata-cleaner
 </span></code></pre></div>
-<p>For pandas only, <code>pip install freshdata-cleaner</code> is enough.</p>
+<p>This installs pandas and Polars.</p>
 <p>To install the AST codemod tool for upgrading legacy <code>2.x</code> scripts:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"freshdata-cleaner[migrate]"</span>
 </span></code></pre></div>
@@ -1017,6 +1017,11 @@ It times <code>suggest_plan</code>, <code>apply_plan</code> and <code>collect</c
 <td style="text-align: left;">Row order after <code>drop_duplicates</code></td>
 <td style="text-align: left;">Keeps the first row of each group, in order</td>
 <td style="text-align: left;">No fixed order (<code>unique(maintain_order=False)</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>clip_iqr</code> on an integer column</td>
+<td style="text-align: left;">Clips to the fences in the plan and gives a float column</td>
+<td style="text-align: left;">Clips to the fences rounded toward zero and keeps the integer type. A plan fence of <code>1.5</code> leaves the value <code>1</code> unchanged</td>
 </tr>
 <tr>
 <td style="text-align: left;">Replaying a plan on new data</td>
