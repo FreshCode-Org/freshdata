@@ -27,18 +27,18 @@ def _as_pandas(frame):
 
 @pytest.mark.parametrize("make", MAKERS)
 def test_suggest_plan_equals_function(make):
-    assert make(DATA).fresh.suggest_plan(CFG) == fd.suggest_plan(make(DATA), CFG)
+    assert make(DATA).freshdata.suggest_plan(CFG) == fd.suggest_plan(make(DATA), CFG)
 
 
 @pytest.mark.parametrize("make", MAKERS)
 def test_profile_equals_function(make):
-    assert make(DATA).fresh.profile() == fd.profile(make(DATA))
+    assert make(DATA).freshdata.profile() == fd.profile(make(DATA))
 
 
 @pytest.mark.parametrize("make", MAKERS)
 def test_apply_plan_equals_function(make):
     plan = fd.suggest_plan(make(DATA), CFG)
-    got = make(DATA).fresh.apply_plan(plan, CFG)
+    got = make(DATA).freshdata.apply_plan(plan, CFG)
     assert type(got) is type(fd.apply_plan(make(DATA), plan, CFG))
     pd.testing.assert_frame_equal(_as_pandas(got), _as_pandas(fd.apply_plan(make(DATA), plan, CFG)))
 
@@ -46,13 +46,13 @@ def test_apply_plan_equals_function(make):
 @pytest.mark.parametrize("make", MAKERS)
 def test_apply_plan_returns_the_report_pair(make):
     plan = fd.suggest_plan(make(DATA), CFG)
-    _, report = make(DATA).fresh.apply_plan(plan, CFG, return_report=True)
+    _, report = make(DATA).freshdata.apply_plan(plan, CFG, return_report=True)
     assert report == fd.apply_plan(make(DATA), plan, CFG, return_report=True)[1]
 
 
 @pytest.mark.parametrize("make", MAKERS)
 def test_clean_passes_overrides(make):
-    got = make(DATA).fresh.clean(strip_strings=False)
+    got = make(DATA).freshdata.clean(strip_strings=False)
     pd.testing.assert_frame_equal(_as_pandas(got), _as_pandas(fd.clean(make(DATA), strip_strings=False)))
 
 
@@ -62,7 +62,7 @@ def test_lazyframe_apply_runs_no_collect(monkeypatch):
     calls = []
     original = pl.LazyFrame.collect
     monkeypatch.setattr(pl.LazyFrame, "collect", lambda self, *a, **k: calls.append(1) or original(self, *a, **k))
-    assert isinstance(lf.fresh.apply_plan(plan, CFG), pl.LazyFrame)
+    assert isinstance(lf.freshdata.apply_plan(plan, CFG), pl.LazyFrame)
     assert calls == []
 
 
@@ -73,19 +73,19 @@ def test_register_twice_gives_no_warning():
         register()
 
 
-def test_column_named_fresh_is_still_reachable():
-    df = pd.DataFrame({"fresh": [1.0, None, 3.0]})
-    assert df["fresh"].tolist()[0] == 1.0
-    assert df.fresh.profile().column_count == 1
+def test_column_named_freshdata_is_still_reachable():
+    df = pd.DataFrame({"freshdata": [1.0, None, 3.0]})
+    assert df["freshdata"].tolist()[0] == 1.0
+    assert df.freshdata.profile().column_count == 1
     # Documented in docs/api-reference.md: attribute access gives the namespace, not the column.
-    assert type(df.fresh).__name__ == "FreshNamespace"
+    assert type(df.freshdata).__name__ == "FreshNamespace"
 
 
 def test_pandas_accessor_works_without_polars():
     code = (
         "import sys; sys.modules['polars'] = None\n"
         "import pandas as pd, freshdata\n"
-        "out = pd.DataFrame({'A b': [1.0, None, 3.0]}).fresh.clean()\n"
+        "out = pd.DataFrame({'A b': [1.0, None, 3.0]}).freshdata.clean()\n"
         "assert out['a_b'].tolist() == [1.0, 2.0, 3.0]\n"
     )
     src = Path(__file__).resolve().parents[1] / "src"
@@ -112,7 +112,7 @@ def test_import_after_a_module_purge_gives_no_warning():
         "warnings.simplefilter('error')\n"
         "import freshdata\n"
         "import pandas as pd\n"
-        "assert pd.DataFrame({'a': [1.0]}).fresh.profile().column_count == 1\n"
+        "assert pd.DataFrame({'a': [1.0]}).freshdata.profile().column_count == 1\n"
     )
     src = Path(__file__).resolve().parents[1] / "src"
     subprocess.run([sys.executable, "-c", code], check=True, env={"PYTHONPATH": str(src)})
@@ -121,7 +121,7 @@ def test_import_after_a_module_purge_gives_no_warning():
 @pytest.mark.parametrize("make", MAKERS)
 def test_apply_plan_report_pair_has_the_cleaned_frame(make):
     plan = fd.suggest_plan(make(DATA), CFG)
-    got, _ = make(DATA).fresh.apply_plan(plan, CFG, return_report=True)
+    got, _ = make(DATA).freshdata.apply_plan(plan, CFG, return_report=True)
     want = fd.apply_plan(make(DATA), plan, CFG)
     assert type(got) is type(want)
     pd.testing.assert_frame_equal(_as_pandas(got), _as_pandas(want))
@@ -131,15 +131,15 @@ def test_apply_plan_report_pair_has_the_cleaned_frame(make):
 def test_apply_plan_passes_the_config(make):
     plan = fd.CleanPlan((fd.ActionRecord("bogus", "Signup Age", "no_such_action"),))
     with pytest.warns(UserWarning, match="Skipped"):
-        make(DATA).fresh.apply_plan(plan, fd.CleanConfig(strict_backend=False))
+        make(DATA).freshdata.apply_plan(plan, fd.CleanConfig(strict_backend=False))
 
 
 @pytest.mark.parametrize("make", MAKERS)
 def test_clean_passes_the_config(make):
-    pd.testing.assert_frame_equal(_as_pandas(make(DATA).fresh.clean(CFG)), _as_pandas(fd.clean(make(DATA), CFG)))
+    pd.testing.assert_frame_equal(_as_pandas(make(DATA).freshdata.clean(CFG)), _as_pandas(fd.clean(make(DATA), CFG)))
 
 
 @pytest.mark.parametrize("make", MAKERS)
 def test_clean_returns_the_report_pair(make):
-    _, report = make(DATA).fresh.clean(CFG, return_report=True)
+    _, report = make(DATA).freshdata.clean(CFG, return_report=True)
     assert report == fd.clean(make(DATA), CFG, return_report=True)[1]

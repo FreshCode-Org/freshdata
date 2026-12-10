@@ -117,13 +117,13 @@ for change in diff["modified"]:
 
 ## Use it as a method
 
-`import freshdata` adds a `fresh` namespace to Polars and pandas frames. Each method calls the function of the same name, and the namespace adds no export.
+`import freshdata` adds a `freshdata` namespace to Polars and pandas frames. Each method calls the function of the same name, and the namespace adds no export.
 
 ```python
-method_plan = lf.fresh.suggest_plan(config)
+method_plan = lf.freshdata.suggest_plan(config)
 assert method_plan == plan
 
-method_cleaned = lf.fresh.apply_plan(method_plan)
+method_cleaned = lf.freshdata.apply_plan(method_plan)
 assert isinstance(method_cleaned, pl.LazyFrame)
 ```
 

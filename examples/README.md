@@ -18,7 +18,7 @@ python examples/01_missing_values.py
 | [`06_large_dataset.py`](06_large_dataset.py) | The time to clean a 100,000-row frame and drop its duplicate rows. |
 | [`07_pandas_integration.py`](07_pandas_integration.py) | `fd.clean` as one step in a pandas workflow. The input frame stays unchanged. |
 | [`08_csv_automation.py`](08_csv_automation.py) | A `Cleaner` that cleans a folder of CSV files and writes one JSON report for each file. |
-| [`12_frame_methods.py`](12_frame_methods.py) | The `fresh` namespace: `lf.fresh.suggest_plan()` and `df.fresh.clean()` on Polars and pandas frames. |
+| [`12_frame_methods.py`](12_frame_methods.py) | The `freshdata` namespace: `lf.freshdata.suggest_plan()` and `df.freshdata.clean()` on Polars and pandas frames. |
 | [`lazy_check.py`](lazy_check.py) | `suggest_plan` and `apply_plan` on a Polars `LazyFrame`. The result stays lazy. |
 
 ## Scripts that need one more package

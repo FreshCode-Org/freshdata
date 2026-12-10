@@ -27,22 +27,22 @@ Polars DataFrame, or a Polars LazyFrame.
 ## Frame methods
 
 After `import freshdata`, a `polars.LazyFrame`, a `polars.DataFrame`, and a
-`pandas.DataFrame` each have a `fresh` namespace. Each method calls the function
+`pandas.DataFrame` each have a `freshdata` namespace. Each method calls the function
 of the same name with the frame as the first argument.
 
 | Method | Calls |
 | :--- | :--- |
-| `frame.fresh.profile()` | `fd.profile(frame)` |
-| `frame.fresh.suggest_plan(config=None)` | `fd.suggest_plan(frame, config)` |
-| `frame.fresh.apply_plan(plan, config=None, return_report=False)` | `fd.apply_plan(frame, plan, config, return_report=...)` |
-| `frame.fresh.clean(config=None, return_report=False, **overrides)` | `fd.clean(frame, config, return_report=..., **overrides)` |
+| `frame.freshdata.profile()` | `fd.profile(frame)` |
+| `frame.freshdata.suggest_plan(config=None)` | `fd.suggest_plan(frame, config)` |
+| `frame.freshdata.apply_plan(plan, config=None, return_report=False)` | `fd.apply_plan(frame, plan, config, return_report=...)` |
+| `frame.freshdata.clean(config=None, return_report=False, **overrides)` | `fd.clean(frame, config, return_report=..., **overrides)` |
 
-A type checker does not see `frame.fresh`, because pandas and Polars add the
+A type checker does not see `frame.freshdata`, because pandas and Polars add the
 attribute at run time.
 
-If a pandas frame has a column named `fresh`, then after `import freshdata` the
-attribute `df.fresh` is the namespace, not the column. Read and write that column
-with `df["fresh"]`. The assignment `df.fresh = values` does not change the column,
+If a pandas frame has a column named `freshdata`, then after `import freshdata` the
+attribute `df.freshdata` is the namespace, not the column. Read and write that column
+with `df["freshdata"]`. The assignment `df.freshdata = values` does not change the column,
 and pandas gives no warning.
 
 ## Configuration
