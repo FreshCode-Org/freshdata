@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-10
+
 ### Changed
 
 - Polars is now a required dependency. `pip install freshdata-cleaner` installs
