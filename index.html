@@ -463,6 +463,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#use-it-as-a-method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Use it as a method
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-complete-api-12-exports" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -672,6 +683,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#use-it-as-a-method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Use it as a method
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-complete-api-12-exports" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -874,6 +896,15 @@ It times <code>suggest_plan</code>, <code>apply_plan</code> and <code>collect</c
 </span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="c1"># + [outliers] invoice_total: clip_iqr {'lower': 6.125, 'upper': 18.125}</span>
 </span></code></pre></div>
 <hr />
+<h2 id="use-it-as-a-method">Use it as a method<a class="headerlink" href="#use-it-as-a-method" title="Permanent link">&para;</a></h2>
+<p><code>import freshdata</code> adds a <code>freshdata</code> namespace to Polars and pandas frames. Each method calls the function of the same name, and the namespace adds no export.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">method_plan</span> <span class="o">=</span> <span class="n">lf</span><span class="o">.</span><span class="n">freshdata</span><span class="o">.</span><span class="n">suggest_plan</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">assert</span> <span class="n">method_plan</span> <span class="o">==</span> <span class="n">plan</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">method_cleaned</span> <span class="o">=</span> <span class="n">lf</span><span class="o">.</span><span class="n">freshdata</span><span class="o">.</span><span class="n">apply_plan</span><span class="p">(</span><span class="n">method_plan</span><span class="p">)</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">method_cleaned</span><span class="p">,</span> <span class="n">pl</span><span class="o">.</span><span class="n">LazyFrame</span><span class="p">)</span>
+</span></code></pre></div>
+<hr />
 <h2 id="the-complete-api-12-exports">The Complete API (12 Exports)<a class="headerlink" href="#the-complete-api-12-exports" title="Permanent link">&para;</a></h2>
 <p><code>freshdata</code> v3.0 exposes exactly 12 public symbols. There are no hidden submodules, natural-language rule compilers, or domain-specific bloat.</p>
 <table>
@@ -1044,11 +1075,11 @@ It times <code>suggest_plan</code>, <code>apply_plan</code> and <code>collect</c
 <hr />
 <h2 id="upgrading-from-v2x">Upgrading from v2.x<a class="headerlink" href="#upgrading-from-v2x" title="Permanent link">&para;</a></h2>
 <p>If you are upgrading from <code>freshdata</code> 2.x (<code>freshdata-cleaner</code>), run the included <code>libcst</code> codemod to rewrite legacy wrappers (<code>clean_csv</code>, <code>fill_missing</code>, <code>compare_plans</code>, etc.) into the v3.0 core API:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Preview unified diff without modifying files</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>freshdata-migrate<span class="w"> </span>src/<span class="w"> </span>tests/<span class="w"> </span>--check<span class="w"> </span>--diff
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Apply deterministic AST rewrites in-place</span>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>freshdata-migrate<span class="w"> </span>src/<span class="w"> </span>tests/
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Preview unified diff without modifying files</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>freshdata-migrate<span class="w"> </span>src/<span class="w"> </span>tests/<span class="w"> </span>--check<span class="w"> </span>--diff
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Apply deterministic AST rewrites in-place</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>freshdata-migrate<span class="w"> </span>src/<span class="w"> </span>tests/
 </span></code></pre></div>
 <hr />
 <h2 id="get-help">Get help<a class="headerlink" href="#get-help" title="Permanent link">&para;</a></h2>

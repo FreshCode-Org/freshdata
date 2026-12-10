@@ -550,6 +550,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#frame-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Frame methods
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#configuration" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -742,6 +753,17 @@
     <span class="md-ellipsis">
       
         Cleaner
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#frame-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Frame methods
       
     </span>
   </a>
@@ -1076,7 +1098,43 @@ Polars DataFrame, or a Polars LazyFrame.</p>
 
     </div>
 
-</div><h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
+</div><h2 id="frame-methods">Frame methods<a class="headerlink" href="#frame-methods" title="Permanent link">&para;</a></h2>
+<p>After <code>import freshdata</code>, a <code>polars.LazyFrame</code>, a <code>polars.DataFrame</code>, and a
+<code>pandas.DataFrame</code> each have a <code>freshdata</code> namespace. Each method calls the function
+of the same name with the frame as the first argument.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Method</th>
+<th style="text-align: left;">Calls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>frame.freshdata.profile()</code></td>
+<td style="text-align: left;"><code>fd.profile(frame)</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>frame.freshdata.suggest_plan(config=None)</code></td>
+<td style="text-align: left;"><code>fd.suggest_plan(frame, config)</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>frame.freshdata.apply_plan(plan, config=None, return_report=False)</code></td>
+<td style="text-align: left;"><code>fd.apply_plan(frame, plan, config, return_report=...)</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>frame.freshdata.clean(config=None, return_report=False, **overrides)</code></td>
+<td style="text-align: left;"><code>fd.clean(frame, config, return_report=..., **overrides)</code></td>
+</tr>
+</tbody>
+</table>
+<p>A type checker does not see <code>frame.freshdata</code>, because pandas and Polars add the
+attribute at run time.</p>
+<p>If a pandas frame has a column named <code>freshdata</code>, then after <code>import freshdata</code> the
+attribute <code>df.freshdata</code> is the namespace, not the column. Read and write that column
+with <code>df["freshdata"]</code>. The assignment <code>df.freshdata = values</code> does not change the column,
+and pandas gives no warning.</p>
+<h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 
 
 <div class="doc doc-object doc-class">
