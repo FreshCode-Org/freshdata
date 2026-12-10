@@ -26,7 +26,7 @@ def main() -> None:
         print(f"[{action.stage}] {action.column}: {action.action} {action.parameters}")
     cleaned = lf.freshdata.apply_plan(plan, config)
     assert isinstance(cleaned, pl.LazyFrame)  # still lazy
-    print(cleaned.collect())
+    print(cleaned.collect().to_dicts())
 
     df = pd.DataFrame(DATA)
     print(df.freshdata.clean(config))

@@ -1,3 +1,4 @@
+import os
 import subprocess
 import sys
 import warnings
@@ -115,7 +116,8 @@ def test_import_after_a_module_purge_gives_no_warning():
         "assert pd.DataFrame({'a': [1.0]}).freshdata.profile().column_count == 1\n"
     )
     src = Path(__file__).resolve().parents[1] / "src"
-    subprocess.run([sys.executable, "-c", code], check=True, env={"PYTHONPATH": str(src)})
+    # Keep the parent environment: on Windows, Polars fails its CPU check in an empty one.
+    subprocess.run([sys.executable, "-c", code], check=True, env={**os.environ, "PYTHONPATH": str(src)})
 
 
 @pytest.mark.parametrize("make", MAKERS)
