@@ -1,44 +1,37 @@
-# FreshData Flagship & Integration Examples
+# freshdata examples
 
-Self-contained, runnable Python recipes demonstrating FreshData across real-world workflows, engines, and data engineering frameworks.
-
-Each example generates its own synthetic data or uses bundled datasets, so you can run them directly:
+Each script makes its own data and runs on freshdata 3.x.
 
 ```bash
-# Core examples
-python examples/01_csv_cleaning.py
-
-# With optional extras
-pip install "freshdata-cleaner[polars,duckdb,ml,airflow]"
-python examples/integrations/polars_workflow.py
+pip install freshdata-cleaner
+python examples/01_missing_values.py
 ```
 
----
+`tests/test_examples_run.py` runs every script in this directory.
 
-## Flagship Problem-Solving Recipes
+## Scripts that need only freshdata
 
-| Recipe | Focus | Key Concepts Demonstrated |
+| Script | What it shows |
+|---|---|
+| [`01_missing_values.py`](01_missing_values.py) | Median imputation for numeric columns. Identifier and protected columns stay unchanged. |
+| [`02_outliers.py`](02_outliers.py) | The three outlier modes of `default_outliers`: `flag`, `drop` and `clip`. |
+| [`06_large_dataset.py`](06_large_dataset.py) | The time to clean a 100,000-row frame and drop its duplicate rows. |
+| [`07_pandas_integration.py`](07_pandas_integration.py) | `fd.clean` as one step in a pandas workflow. The input frame stays unchanged. |
+| [`08_csv_automation.py`](08_csv_automation.py) | A `Cleaner` that cleans a folder of CSV files and writes one JSON report for each file. |
+| [`lazy_check.py`](lazy_check.py) | `suggest_plan` and `apply_plan` on a Polars `LazyFrame`. The result stays lazy. |
+
+## Scripts that need one more package
+
+Install the package in the second column before you run the script.
+
+| Script | Install | What it shows |
 |---|---|---|
-| [`01_csv_cleaning.py`](01_csv_cleaning.py) | **Messy CSV repair** | Snake_case headers, whitespace trimming, dirty sentinels (`"N/A"`, `"-"`), currency parsing, JSON audit export |
-| [`02_missing_values.py`](02_missing_values.py) | **Role-aware missing values** | Why identifiers & targets are preserved; median vs mode imputation; explicit rationale & confidence |
-| [`03_duplicate_detection.py`](03_duplicate_detection.py) | **Duplicate detection & resolution** | Safe reporting default (no silent drops) vs. opt-in resolution with `duplicate_keep` semantics |
-| [`04_outlier_handling.py`](04_outlier_handling.py) | **Non-destructive outlier handling** | Flagging outliers in boolean indicators (`_outlier`) vs controlled winsorization/capping vs removal |
-| [`05_ml_preprocessing.py`](05_ml_preprocessing.py) | **ML pipeline readiness** | Zero target leakage invariant (`target_column`), scikit-learn integration, evaluation accuracy |
+| [`03_normalization.py`](03_normalization.py) | `pip install scikit-learn` | Clean a frame, then scale the numeric columns with `StandardScaler`. |
+| [`05_ml_pipeline.py`](05_ml_pipeline.py) | `pip install scikit-learn` | Clean, encode, split and train. The target column stays unchanged. |
+| [`09_pandera_recipe.py`](09_pandera_recipe.py) | `pip install pandera` | Validate with pandera, clean with freshdata, repair the remaining columns, validate again. |
+| [`10_pyjanitor_interop.py`](10_pyjanitor_interop.py) | `pip install pyjanitor` | pyjanitor and freshdata in one pandas workflow, in each order. |
+| [`11_great_expectations_recipe.py`](11_great_expectations_recipe.py) | `pip install great-expectations` | Clean with freshdata, then validate with a Great Expectations checkpoint. |
 
----
+## Data
 
-## Framework & Engine Integrations
-
-Located in [`examples/integrations/`](integrations/):
-
-| Integration | File | Description |
-|---|---|---|
-| **pandas** | [`pandas_workflow.py`](integrations/pandas_workflow.py) | Drop-in cleaning step within an existing pandas aggregation workflow. |
-| **Polars** | [`polars_workflow.py`](integrations/polars_workflow.py) | Native `Polars in -> Polars out` execution with downstream Polars query expressions. |
-| **DuckDB** | [`duckdb_workflow.py`](integrations/duckdb_workflow.py) | Direct cleaning of `DuckDBPyRelation` objects and registering back to DuckDB for SQL. |
-| **scikit-learn** | [`sklearn_pipeline.py`](integrations/sklearn_pipeline.py) | Custom `FreshDataCleaner` transformer for native `sklearn.pipeline.Pipeline` usage. |
-| **FastAPI** | [`fastapi_clean_service.py`](integrations/fastapi_clean_service.py) | Asynchronous cleaning microservice accepting CSV uploads or JSON records without blocking the event loop. |
-| **Streamlit** | [`streamlit_app.py`](integrations/streamlit_app.py) | Interactive CSV cleaning app with raw/cleaned previews, quality metrics, and a cleaned CSV download. |
-| **Pandera** | [`09_pandera_recipe.py`](09_pandera_recipe.py) | Pre- and post-validation using declarative Pandera DataFrame schemas. |
-| **PyJanitor** | [`10_pyjanitor_interop.py`](10_pyjanitor_interop.py) | Combining explicit PyJanitor transforms with FreshData quality repair. |
-| **Great Expectations** | [`11_great_expectations_recipe.py`](11_great_expectations_recipe.py) | Repairing with freshdata, then validating through a Great Expectations checkpoint. |
+[`data/messy_customers.csv`](data/messy_customers.csv) is a small messy CSV file for your own tests.

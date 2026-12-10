@@ -94,5 +94,5 @@ Every execution of `fd.clean(..., return_report=True)` generates an immutable `C
 
 ## Next Steps
 
-* See [Flagship Example 01: CSV Cleaning with Audit Trail](https://github.com/FreshCode-Org/freshdata/blob/main/examples/01_csv_cleaning.py).
+* See [Example 08: CSV Automation with JSON Reports](https://github.com/FreshCode-Org/freshdata/blob/main/examples/08_csv_automation.py).
 * Learn about [Compliance Report Generation](../compliance.md).

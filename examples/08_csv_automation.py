@@ -6,6 +6,7 @@ writes cleaned CSVs, and saves a per-file JSON audit report. Run:
     python examples/08_csv_automation.py
 """
 
+import json
 import tempfile
 from pathlib import Path
 
@@ -40,10 +41,10 @@ def main() -> None:
 
         cleaner = fd.Cleaner(id_columns=("ref",), strategy="balanced")
         for path in sorted(inbox.glob("*.csv")):
-            cleaned = cleaner.clean(pd.read_csv(path))
+            cleaned, report = cleaner.clean(pd.read_csv(path), return_report=True)
             cleaned.to_csv(outbox / path.name, index=False)
-            cleaner.report_.write_json(logs / f"{path.stem}.json", indent=2)
-            print(f"{path.name}: {cleaner.report_.summary().splitlines()[0]}")
+            (logs / f"{path.stem}.json").write_text(json.dumps(report.to_dict(), indent=2, default=str))
+            print(f"{path.name}: {report.total_actions} actions")
 
         print(f"\nCleaned {len(list(outbox.glob('*.csv')))} files; "
               f"{len(list(logs.glob('*.json')))} audit logs written.")

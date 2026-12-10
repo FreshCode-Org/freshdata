@@ -47,12 +47,12 @@ def main() -> None:
         print("Schema check passed after cleaning:")
         print(cleaned)
     except pa.errors.SchemaError as exc:
-        print(f"Still failing after cleaning (freshdata renamed/typed the columns, "
-              f"but doesn't impute nulls or normalize casing):\n{exc}\n")
+        print(f"Still failing after cleaning (freshdata renamed the columns and filled "
+              f"'age', but it does not parse 'amount' or normalize casing):\n{exc}\n")
 
     print("=== Step 3: repair the remaining issues, then re-validate ===")
     repaired = cleaned.copy()
-    repaired["age"] = repaired["age"].fillna(repaired["age"].median())
+    repaired["amount"] = pd.to_numeric(repaired["amount"].str.lstrip("$"), errors="coerce")
     repaired["amount"] = repaired["amount"].fillna(repaired["amount"].median())
     repaired["status"] = repaired["status"].str.lower()
 

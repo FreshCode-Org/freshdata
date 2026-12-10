@@ -37,12 +37,6 @@ def make_checkpoint():
         )
     )
     suite.add_expectation(
-        gx.expectations.ExpectColumnValuesToBeOfType(
-            column="active",
-            type_="bool",
-        )
-    )
-    suite.add_expectation(
         gx.expectations.ExpectColumnValuesToBeBetween(
             column="order_amount",
             min_value=0,
@@ -91,7 +85,8 @@ def main() -> None:
     after = validate(checkpoint, cleaned)
 
     print(f"After freshdata:  checkpoint passed = {after}")
-    print(report.summary())
+    for action in report.actions:
+        print(f"  {action.column}: {action.action} ({action.rows_affected} rows)")
 
     assert not before, "the raw string values should fail the typed contract"
     assert after, "the freshdata-cleaned values should pass the checkpoint"

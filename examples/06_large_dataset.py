@@ -1,7 +1,6 @@
 """Cleaning a large synthetic dataset, with timing.
 
-Demonstrates throughput on a 100k-row frame and reusing a configured Cleaner.
-Run:
+Shows the time to clean a 100k-row frame. Run:
 
     python examples/06_large_dataset.py
 """
@@ -34,12 +33,12 @@ def main() -> None:
     print(f"Input: {len(df):,} rows x {df.shape[1]} columns")
 
     start = time.perf_counter()
-    cleaned, report = fd.clean(df, id_columns=("id",), return_report=True)
+    cleaned, report = fd.clean(df, id_columns=("id",), drop_duplicates=True, return_report=True)
     elapsed = time.perf_counter() - start
 
     print(f"Cleaned in {elapsed:.2f}s")
     print(f"Rows: {len(df):,} -> {len(cleaned):,}")
-    print(report.summary().splitlines()[0])
+    print(f"Actions: {report.total_actions}")
 
 
 if __name__ == "__main__":

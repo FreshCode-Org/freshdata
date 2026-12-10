@@ -82,5 +82,5 @@ FreshData includes a dedicated **Polars adapter**:
 
 ## Next Steps
 
-* See [Polars Integration Recipe](https://github.com/FreshCode-Org/freshdata/blob/main/examples/integrations/polars_workflow.py).
+* See [Polars LazyFrame Check](https://github.com/FreshCode-Org/freshdata/blob/main/examples/lazy_check.py).
 * Learn about [Out-of-Core Execution Backends](../backends.md).

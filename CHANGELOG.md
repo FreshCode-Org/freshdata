@@ -17,6 +17,8 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Documentation
 
+- Every script in `examples/` now runs on freshdata 3.x. Scripts that used the removed 2.x API are
+  deleted or ported, and `tests/test_examples_run.py` runs each remaining script.
 - "Known differences between pandas and Polars" has a new row: `clip_iqr` on an
   integer column. Polars clips to the fences rounded toward zero and keeps the
   integer type. pandas clips to the plan fences and gives a float column. The

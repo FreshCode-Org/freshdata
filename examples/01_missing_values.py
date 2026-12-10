@@ -1,7 +1,7 @@
 """Smart, role-aware missing-value handling with freshdata.
 
-freshdata chooses an imputation per column based on its inferred role and
-missing ratio — and never imputes identifiers or targets. Run:
+freshdata fills numeric columns with the median. It does not change identifier,
+target, protected, or text columns. Run:
 
     python examples/01_missing_values.py
 """
@@ -38,12 +38,13 @@ def main() -> None:
     cleaned, report = fd.clean(
         df,
         id_columns=("customer_id",),
-        preserve_columns=("notes",),
+        rules={"notes": fd.ColumnRule(protected=True)},
         return_report=True,
     )
 
-    print(report.summary())
-    print(f"\nAfter: {cleaned.isna().sum().sum()} missing cells in protected/free-text only")
+    for action in report.actions:
+        print(f"  {action.column}: {action.action} ({action.rows_affected} rows)")
+    print(f"\nAfter: {cleaned.isna().sum().sum()} missing cells (text column 'segment' only)")
 
 
 if __name__ == "__main__":

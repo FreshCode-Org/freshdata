@@ -77,5 +77,4 @@ FreshData treats duplicate removal as an **explicit business decision**:
 
 ## Next Steps
 
-* See [Flagship Example 03: Duplicate Detection](https://github.com/FreshCode-Org/freshdata/blob/main/examples/03_duplicate_detection.py).
 * Learn about [Out-of-Core Deduplication in Polars](../backends.md).
