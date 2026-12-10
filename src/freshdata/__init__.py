@@ -11,6 +11,9 @@ from freshdata._core.models import (
     ColumnRule,
     ProfileReport,
 )
+from freshdata._core.namespaces import register as _register
+
+_register()
 
 __version__ = _version("freshdata-cleaner")
 
