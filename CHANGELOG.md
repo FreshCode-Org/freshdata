@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-10
+
 ### Added
 
 - A `freshdata` namespace on `polars.LazyFrame`, `polars.DataFrame`, and `pandas.DataFrame`.

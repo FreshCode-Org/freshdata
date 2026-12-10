@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "freshdata-cleaner"
-version = "3.1.0"
+version = "3.2.0"
 description = "Dry-run data repair plans for Polars and pandas—compiled into native expressions without silent mutations."
 readme = "README.md"
 requires-python = ">=3.10"
