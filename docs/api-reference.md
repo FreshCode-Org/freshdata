@@ -24,6 +24,22 @@ Polars DataFrame, or a Polars LazyFrame.
 
 ::: freshdata.Cleaner
 
+## Frame methods
+
+After `import freshdata`, a `polars.LazyFrame`, a `polars.DataFrame`, and a
+`pandas.DataFrame` each have a `fresh` namespace. Each method calls the function
+of the same name with the frame as the first argument.
+
+| Method | Calls |
+| :--- | :--- |
+| `frame.fresh.profile()` | `fd.profile(frame)` |
+| `frame.fresh.suggest_plan(config=None)` | `fd.suggest_plan(frame, config)` |
+| `frame.fresh.apply_plan(plan, config=None, return_report=False)` | `fd.apply_plan(frame, plan, config, return_report=...)` |
+| `frame.fresh.clean(config=None, return_report=False, **overrides)` | `fd.clean(frame, config, return_report=..., **overrides)` |
+
+A type checker does not see `frame.fresh`, because pandas and Polars add the
+attribute at run time.
+
 ## Configuration
 
 ::: freshdata.CleanConfig

@@ -115,6 +115,20 @@ for change in diff["modified"]:
 
 ---
 
+## Use it as a method
+
+`import freshdata` adds a `fresh` namespace to Polars and pandas frames. Each method calls the function of the same name, and the namespace adds no export.
+
+```python
+method_plan = lf.fresh.suggest_plan(config)
+assert method_plan == plan
+
+method_cleaned = lf.fresh.apply_plan(method_plan)
+assert isinstance(method_cleaned, pl.LazyFrame)
+```
+
+---
+
 ## The Complete API (12 Exports)
 
 `freshdata` v3.0 exposes exactly 12 public symbols. There are no hidden submodules, natural-language rule compilers, or domain-specific bloat.
