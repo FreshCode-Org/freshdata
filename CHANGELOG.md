@@ -6,6 +6,11 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The one-line description in the README, the PyPI summary and the docs site now says
+  "data cleaning", so that a search for those words finds the project.
+
 ## [3.2.0] - 2026-12-10
 
 ### Added
