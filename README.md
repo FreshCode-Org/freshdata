@@ -1,6 +1,6 @@
 # freshdata
 
-**Dry-run data repair plans for Polars and pandas—compiled into native expressions without silent mutations.**
+**Dry-run data cleaning plans for Polars LazyFrames and pandas DataFrames. Review and diff the plan, then apply it as native expressions.**
 
 [![PyPI version](https://img.shields.io/pypi/v/freshdata-cleaner.svg)](https://pypi.org/project/freshdata-cleaner/)
 [![Python versions](https://img.shields.io/pypi/pyversions/freshdata-cleaner.svg)](https://pypi.org/project/freshdata-cleaner/)
