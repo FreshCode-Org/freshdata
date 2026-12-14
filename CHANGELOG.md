@@ -6,6 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The `dev` extra now includes `libcst`, so `pip install -e ".[dev]"` (and CI's
+  `uv sync --extra dev`) can collect `tests/test_migrate_codemod.py`. The
+  contributing guides no longer name an `ml` extra that the package does not have.
+
 ### Changed
 
 - The one-line description in the README, the PyPI summary and the docs site now says
