@@ -81,9 +81,29 @@ class ActionRecord:
 @dataclass(frozen=True)
 class CleanPlan:
     actions: tuple[ActionRecord, ...] = ()
+    # Every rename the plan's apply performs, original name -> applied name.
+    # What the stages learned while planning, made explicit so a plan read in
+    # isolation — diffed, saved, hand-built — can resolve columns without
+    # replaying the stages (#534).
+    rename_map: Mapping[str, str] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        return {"actions": [a.to_dict() for a in self.actions]}
+        return {"actions": [a.to_dict() for a in self.actions], "rename_map": dict(self.rename_map)}
+
+    def resolve_column(self, name: str) -> str:
+        """Map a column name — original or normalized — to the frame's active name.
+
+        Follows chained renames (``a -> b -> c``) so an action written against
+        any name a column has had resolves to the one it carries after apply.
+        A cycle is walked once and stopped there, deterministically; a name the
+        map doesn't mention resolves to itself.
+        """
+        current = name
+        seen: set[str] = set()
+        while current in self.rename_map and current not in seen:
+            seen.add(current)
+            current = self.rename_map[current]
+        return current
 
     def diff(self, other: CleanPlan) -> dict[str, list[Any]]:
         self_map = {(a.stage, a.column, a.action): a for a in self.actions}

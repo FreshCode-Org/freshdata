@@ -144,6 +144,14 @@ def _rows(frame):
         frame = frame.to_pandas()
     return sorted(map(tuple, frame.astype(object).where(frame.notna(), None).values.tolist()), key=repr)
 
+def _column(frame, name):
+    # One column as a plain list, from any of the three frame types.
+    if isinstance(frame, pl.LazyFrame):
+        frame = frame.collect()
+    if isinstance(frame, pl.DataFrame):
+        return frame[name].to_list()
+    return frame[name].tolist()
+
 
 def test_every_pandas_action_runs_identically_on_polars():
     import freshdata as fd
@@ -262,3 +270,56 @@ def test_polars_keeps_int_dtype_when_no_value_is_missing():
     out = fd.apply_plan(frame, fd.suggest_plan(frame)).collect()
     assert out.schema["qty"] == pl.Int64
     assert out["qty"].to_list() == [1, 2, 3, 4]
+
+
+# --- Column-name identity across CleanPlan stages (#534) ---
+
+_RENAMES = {" First Name ": "first_name"}
+
+def _custom_plan(column: str) -> CleanPlan:
+    # A hand-built plan, as an external user, custom script or agent writes
+    # one: the rename recorded, then an action against `column` — whatever
+    # name its author knew the column by.
+    return CleanPlan(
+        actions=(
+            ActionRecord("column_names", " First Name ", "normalize_name", {"to": "first_name"}),
+            ActionRecord("missing", column, "impute_mode", {}),
+        ),
+        rename_map=dict(_RENAMES),
+    )
+
+@pytest.mark.parametrize("make", [pd.DataFrame, pl.DataFrame, pl.LazyFrame])
+@pytest.mark.parametrize("column", [" First Name ", "first_name"])
+def test_custom_plan_runs_whatever_name_its_actions_use(make, column):
+    import freshdata as fd
+
+    frame = make({" First Name ": ["x", "y", None]})
+    out = fd.apply_plan(frame, _custom_plan(column))
+    assert _column(out, "first_name") == ["x", "y", "x"]
+
+@pytest.mark.parametrize("make", [pd.DataFrame, pl.DataFrame, pl.LazyFrame])
+def test_a_plan_built_before_the_rename_map_field_still_resolves(make):
+    import freshdata as fd
+
+    # Backwards compatibility: a plan with only the rename action — no
+    # rename_map field, as suggest_plan produced before #534 — must still
+    # apply actions written against either name.
+    for column in (" First Name ", "first_name"):
+        plan = CleanPlan(actions=(
+            ActionRecord("column_names", " First Name ", "normalize_name", {"to": "first_name"}),
+            ActionRecord("missing", column, "impute_mode", {}),
+        ))
+        out = fd.apply_plan(make({" First Name ": ["x", "y", None]}), plan)
+        assert _column(out, "first_name") == ["x", "y", "x"]
+
+@pytest.mark.parametrize("make", [pd.DataFrame, pl.DataFrame, pl.LazyFrame])
+def test_an_action_on_a_column_no_name_resolves_to_is_not_silently_dropped(make):
+    import freshdata as fd
+
+    frame = make({" First Name ": [" a", "b", None]})
+    bad = CleanPlan(actions=(ActionRecord("missing", "No Such Column", "impute_mode", {}),))
+    with pytest.raises(ValueError, match="resolves to 'No Such Column', which is not in the frame"):
+        fd.apply_plan(frame, bad)
+    with pytest.warns(UserWarning, match="Skipped"):
+        out = fd.apply_plan(frame, bad, CleanConfig(strict_backend=False))
+    assert _rows(out) == _rows(frame)

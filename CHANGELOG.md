@@ -6,6 +6,16 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- A `CleanPlan` now carries its column renames as an explicit top-level `rename_map`
+  field (serialized by `to_dict()`), and a `resolve_column()` helper maps a column's
+  original or normalized name to the name it carries after apply, following chained
+  renames deterministically. A hand-built plan can therefore target a column by either
+  name on every backend, and both backends now refuse — raising by default, or warning
+  and skipping with `strict_backend=False` — when an action's column resolves to nothing
+  in the frame, instead of silently skipping it. The Polars backend included.
+
 ### Changed
 
 - The one-line description in the README, the PyPI summary and the docs site now says
