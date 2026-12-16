@@ -62,16 +62,17 @@ def test_clean_plan_stores_and_serializes_its_rename_map():
     # A plan with no renames serializes an empty map, not a missing one.
     assert CleanPlan().to_dict()["rename_map"] == {}
 
-def test_resolve_column_maps_original_and_normalized_names():
+def test_resolve_column_is_one_hop_like_the_applied_rename():
+    # Both backends apply the rename map as one simultaneous rename, so
+    # resolution is a single hop — chains and swaps belong to a map apply
+    # refuses (see test_backend_honesty.py), not one it guesses through.
     plan = CleanPlan(
         actions=(),
-        rename_map={" First Name ": "first_name", "a": "b", "b": "c", "x": "y", "y": "x"},
+        rename_map={" First Name ": "first_name"},
     )
     assert plan.resolve_column(" First Name ") == "first_name"  # the original name maps through
     assert plan.resolve_column("first_name") == "first_name"    # the applied name is itself
-    assert plan.resolve_column("a") == "c"                       # chained renames follow through
-    assert plan.resolve_column("x") == "x"                       # a cycle stops, deterministically
-    assert plan.resolve_column("unknown") == "unknown"           # an untouched name is itself
+    assert plan.resolve_column("unknown") == "unknown"         # an untouched name is itself
 
 
 def test_clean_plan_json_roundtrip():

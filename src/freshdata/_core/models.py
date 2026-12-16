@@ -93,17 +93,14 @@ class CleanPlan:
     def resolve_column(self, name: str) -> str:
         """Map a column name — original or normalized — to the frame's active name.
 
-        Follows chained renames (``a -> b -> c``) so an action written against
-        any name a column has had resolves to the one it carries after apply.
-        A cycle is walked once and stopped there, deterministically; a name the
-        map doesn't mention resolves to itself.
+        Both backends apply the whole rename map as one simultaneous rename, so
+        resolution is a single hop: an original name maps to its applied name,
+        and a name the map doesn't mention — an already-applied one, or an
+        untouched column — resolves to itself. Maps whose keys overlap their
+        values (a swap, a chain) are rejected at apply time rather than guessed
+        through, so there is never more than one hop to take.
         """
-        current = name
-        seen: set[str] = set()
-        while current in self.rename_map and current not in seen:
-            seen.add(current)
-            current = self.rename_map[current]
-        return current
+        return self.rename_map.get(name, name)
 
     def diff(self, other: CleanPlan) -> dict[str, list[Any]]:
         self_map = {(a.stage, a.column, a.action): a for a in self.actions}

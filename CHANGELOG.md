@@ -10,11 +10,15 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 - A `CleanPlan` now carries its column renames as an explicit top-level `rename_map`
   field (serialized by `to_dict()`), and a `resolve_column()` helper maps a column's
-  original or normalized name to the name it carries after apply, following chained
-  renames deterministically. A hand-built plan can therefore target a column by either
-  name on every backend, and both backends now refuse — raising by default, or warning
-  and skipping with `strict_backend=False` — when an action's column resolves to nothing
-  in the frame, instead of silently skipping it. The Polars backend included.
+  original or normalized name to the one it carries after apply — a single hop, exactly
+  matching the simultaneous rename both backends perform. A hand-built plan can therefore
+  target a column by either name on every backend. A map whose keys overlap its values —
+  a swap or a chain, where the same name could mean the data leaving it or entering it —
+  is rejected up front with a clear error on both backends, instead of the two silently
+  disagreeing; split such renames into separate applies. Both backends also now refuse —
+  raising by default, or warning and skipping with `strict_backend=False` — when an
+  action's column resolves to nothing in the frame, instead of silently skipping it.
+  The Polars backend included.
 
 ### Changed
 

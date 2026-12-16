@@ -323,3 +323,47 @@ def test_an_action_on_a_column_no_name_resolves_to_is_not_silently_dropped(make)
     with pytest.warns(UserWarning, match="Skipped"):
         out = fd.apply_plan(frame, bad, CleanConfig(strict_backend=False))
     assert _rows(out) == _rows(frame)
+
+@pytest.mark.parametrize("make", [pd.DataFrame, pl.DataFrame, pl.LazyFrame])
+@pytest.mark.parametrize(
+    "rename_map",
+    [
+        {"a": "b", "b": "c"},  # a chain: the same name is a source and a target
+        {"x": "y", "y": "x"},  # a swap: ambiguous by nature
+        {" First Name ": "first_name", "first_name": "renamed"},  # explicit renames colliding with implied ones
+    ],
+)
+def test_an_ambiguous_rename_map_is_rejected_not_guessed(make, rename_map):
+    import freshdata as fd
+
+    # Both backends apply the map as one simultaneous rename, so a name that
+    # is both a source and a target cannot be resolved — pandas and Polars
+    # used to disagree about it (a rejected action vs a ColumnNotFoundError).
+    # Reject the map up front on both, rather than impute the wrong column.
+    plan = CleanPlan(
+        actions=(
+            ActionRecord("column_names", " First Name ", "normalize_name", {"to": "first_name"}),
+            ActionRecord("missing", "a", "impute_mode", {}),
+        ),
+        rename_map=rename_map,
+    )
+    with pytest.raises(ValueError, match=r"appear as both source and target"):
+        fd.apply_plan(make({" First Name ": ["x", "y", None], "a": ["x", "y", None]}), plan)
+
+@pytest.mark.parametrize("make", [pd.DataFrame, pl.DataFrame, pl.LazyFrame])
+def test_moving_a_column_onto_a_vacated_name_takes_two_applies(make):
+    import freshdata as fd
+
+    # A single map cannot move ``a`` onto ``b``'s old name while ``b`` moves
+    # on: ``b`` would be both a source and a target, ambiguous by nature.
+    # Two applies — each with disjoint source and target names — compose into
+    # the same permutation, and every action resolves unambiguously.
+    frame = make({"a": ["x", "y", None], "b": ["p", "q", None]})
+    vacate = CleanPlan(rename_map={"b": "c"})
+    move = CleanPlan(
+        actions=(ActionRecord("missing", "b", "impute_mode", {}),),
+        rename_map={"a": "b"},
+    )
+    out = fd.apply_plan(fd.apply_plan(frame, vacate), move)
+    assert _column(out, "b") == ["x", "y", "x"]  # a's data, under b's old name, imputed
+    assert _column(out, "c") == ["p", "q", None]  # b's data, untouched
