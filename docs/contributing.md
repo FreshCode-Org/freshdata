@@ -22,7 +22,7 @@ to find where your change belongs.
 ```bash
 git clone https://github.com/FreshCode-Org/freshdata
 cd freshdata
-pip install -e ".[dev,ml]"     # matches CI; the dev extra already includes polars
+pip install -e ".[dev]"     # matches CI; the dev extra already includes polars
 pre-commit install
 ```
 

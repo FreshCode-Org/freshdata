@@ -68,7 +68,7 @@ python -m venv .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 
 # Install freshdata in editable mode with development dependencies
-pip install -e ".[dev,ml]"
+pip install -e ".[dev]"
 ```
 
 ---
