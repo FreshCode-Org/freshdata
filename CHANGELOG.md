@@ -10,7 +10,8 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 - The `dev` extra now includes `libcst`, so `pip install -e ".[dev]"` (and CI's
   `uv sync --extra dev`) can collect `tests/test_migrate_codemod.py`. The
-  contributing guides no longer name an `ml` extra that the package does not have.
+  contributing guides and the CI and fixture-refresh workflows no longer name an
+  `ml` extra that the package does not have.
 
 ### Changed
 
