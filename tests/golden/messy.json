@@ -318,7 +318,16 @@
      "rows_affected": 1,
      "stage": "outliers"
     }
-   ]
+   ],
+   "rename_map": {
+    " Unit Price ($)": "unit_price",
+    "Discount %": "discount",
+    "Notes": "notes",
+    "Order-ID": "orderid",
+    "Qty": "qty",
+    "Region": "region",
+    "Weight (kg)": "weight_kg"
+   }
   }
  },
  "polars": {
@@ -597,7 +606,16 @@
      "rows_affected": 0,
      "stage": "duplicates"
     }
-   ]
+   ],
+   "rename_map": {
+    " Unit Price ($)": "unit_price",
+    "Discount %": "discount",
+    "Notes": "notes",
+    "Order-ID": "orderid",
+    "Qty": "qty",
+    "Region": "region",
+    "Weight (kg)": "weight_kg"
+   }
   }
  }
 }

@@ -144,6 +144,15 @@ def _rows(frame):
         frame = frame.to_pandas()
     return sorted(map(tuple, frame.astype(object).where(frame.notna(), None).values.tolist()), key=repr)
 
+def _column(frame, name):
+    # One column as a plain list, from any of the three frame types.
+    if isinstance(frame, pl.LazyFrame):
+        frame = frame.collect()
+    values = frame[name].to_list()  # pandas and polars Series both have to_list()
+    # pandas 3 stores a missing string value as nan while polars and pandas 2
+    # use None; compare the missing marker, not the backend's flavour of it.
+    return [None if pd.isna(v) else v for v in values]
+
 
 def test_every_pandas_action_runs_identically_on_polars():
     import freshdata as fd
@@ -262,3 +271,100 @@ def test_polars_keeps_int_dtype_when_no_value_is_missing():
     out = fd.apply_plan(frame, fd.suggest_plan(frame)).collect()
     assert out.schema["qty"] == pl.Int64
     assert out["qty"].to_list() == [1, 2, 3, 4]
+
+
+# --- Column-name identity across CleanPlan stages (#534) ---
+
+_RENAMES = {" First Name ": "first_name"}
+
+def _custom_plan(column: str) -> CleanPlan:
+    # A hand-built plan, as an external user, custom script or agent writes
+    # one: the rename recorded, then an action against `column` — whatever
+    # name its author knew the column by.
+    return CleanPlan(
+        actions=(
+            ActionRecord("column_names", " First Name ", "normalize_name", {"to": "first_name"}),
+            ActionRecord("missing", column, "impute_mode", {}),
+        ),
+        rename_map=dict(_RENAMES),
+    )
+
+@pytest.mark.parametrize("make", [pd.DataFrame, pl.DataFrame, pl.LazyFrame])
+@pytest.mark.parametrize("column", [" First Name ", "first_name"])
+def test_custom_plan_runs_whatever_name_its_actions_use(make, column):
+    import freshdata as fd
+
+    frame = make({" First Name ": ["x", "y", None]})
+    out = fd.apply_plan(frame, _custom_plan(column))
+    assert _column(out, "first_name") == ["x", "y", "x"]
+
+@pytest.mark.parametrize("make", [pd.DataFrame, pl.DataFrame, pl.LazyFrame])
+def test_a_plan_built_before_the_rename_map_field_still_resolves(make):
+    import freshdata as fd
+
+    # Backwards compatibility: a plan with only the rename action — no
+    # rename_map field, as suggest_plan produced before #534 — must still
+    # apply actions written against either name.
+    for column in (" First Name ", "first_name"):
+        plan = CleanPlan(actions=(
+            ActionRecord("column_names", " First Name ", "normalize_name", {"to": "first_name"}),
+            ActionRecord("missing", column, "impute_mode", {}),
+        ))
+        out = fd.apply_plan(make({" First Name ": ["x", "y", None]}), plan)
+        assert _column(out, "first_name") == ["x", "y", "x"]
+
+@pytest.mark.parametrize("make", [pd.DataFrame, pl.DataFrame, pl.LazyFrame])
+def test_an_action_on_a_column_no_name_resolves_to_is_not_silently_dropped(make):
+    import freshdata as fd
+
+    frame = make({" First Name ": [" a", "b", None]})
+    bad = CleanPlan(actions=(ActionRecord("missing", "No Such Column", "impute_mode", {}),))
+    with pytest.raises(ValueError, match="resolves to 'No Such Column', which is not in the frame"):
+        fd.apply_plan(frame, bad)
+    with pytest.warns(UserWarning, match="Skipped"):
+        out = fd.apply_plan(frame, bad, CleanConfig(strict_backend=False))
+    assert _rows(out) == _rows(frame)
+
+@pytest.mark.parametrize("make", [pd.DataFrame, pl.DataFrame, pl.LazyFrame])
+@pytest.mark.parametrize(
+    "rename_map",
+    [
+        {"a": "b", "b": "c"},  # a chain: the same name is a source and a target
+        {"x": "y", "y": "x"},  # a swap: ambiguous by nature
+        {" First Name ": "first_name", "first_name": "renamed"},  # explicit renames colliding with implied ones
+    ],
+)
+def test_an_ambiguous_rename_map_is_rejected_not_guessed(make, rename_map):
+    import freshdata as fd
+
+    # Both backends apply the map as one simultaneous rename, so a name that
+    # is both a source and a target cannot be resolved — pandas and Polars
+    # used to disagree about it (a rejected action vs a ColumnNotFoundError).
+    # Reject the map up front on both, rather than impute the wrong column.
+    plan = CleanPlan(
+        actions=(
+            ActionRecord("column_names", " First Name ", "normalize_name", {"to": "first_name"}),
+            ActionRecord("missing", "a", "impute_mode", {}),
+        ),
+        rename_map=rename_map,
+    )
+    with pytest.raises(ValueError, match=r"appear as both source and target"):
+        fd.apply_plan(make({" First Name ": ["x", "y", None], "a": ["x", "y", None]}), plan)
+
+@pytest.mark.parametrize("make", [pd.DataFrame, pl.DataFrame, pl.LazyFrame])
+def test_moving_a_column_onto_a_vacated_name_takes_two_applies(make):
+    import freshdata as fd
+
+    # A single map cannot move ``a`` onto ``b``'s old name while ``b`` moves
+    # on: ``b`` would be both a source and a target, ambiguous by nature.
+    # Two applies — each with disjoint source and target names — compose into
+    # the same permutation, and every action resolves unambiguously.
+    frame = make({"a": ["x", "y", None], "b": ["p", "q", None]})
+    vacate = CleanPlan(rename_map={"b": "c"})
+    move = CleanPlan(
+        actions=(ActionRecord("missing", "b", "impute_mode", {}),),
+        rename_map={"a": "b"},
+    )
+    out = fd.apply_plan(fd.apply_plan(frame, vacate), move)
+    assert _column(out, "b") == ["x", "y", "x"]  # a's data, under b's old name, imputed
+    assert _column(out, "c") == ["p", "q", None]  # b's data, untouched

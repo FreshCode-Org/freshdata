@@ -129,7 +129,14 @@
      "rows_affected": 0,
      "stage": "outliers"
     }
-   ]
+   ],
+   "rename_map": {
+    "Amount": "amount",
+    "Note": "note",
+    "Order ID": "order_id",
+    "Qty": "qty",
+    "Score": "score"
+   }
   }
  }
 }

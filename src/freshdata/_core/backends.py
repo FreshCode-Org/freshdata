@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import dataclasses
 import warnings
+from collections.abc import Iterable
 from numbers import Real
 from typing import TYPE_CHECKING, Any
 
@@ -92,16 +93,18 @@ class PandasBackend:
         for stage in (stage_column_names, stage_strings, stage_dtypes, stage_duplicates, stage_missing, stage_outliers):
             cur, act = stage(cur, cfg_eff)
             actions.extend(act)
-        return CleanPlan(actions=tuple(actions))
+        return _plan_with_rename_map(actions)
 
     def apply_plan(self, df: pd.DataFrame, plan: CleanPlan, cfg: CleanConfig) -> pd.DataFrame:
         out = df.copy()
         self.skipped: list[ActionRecord] = []
-        # Execute explicitly planned actions
-        renames = {}
-        for a in plan.actions:
-            if a.stage == "column_names" and a.action == "normalize_name":
-                renames[a.column] = a.parameters["to"]
+        # Execute explicitly planned actions. The renames the plan records win
+        # over any its actions also imply, so a hand-built plan's explicit
+        # rename_map is the one that runs (#534).
+        renames = _effective_renames(plan)
+        # Resolve against the full map, so a plan built before the field
+        # existed (renames only implied by its actions) resolves too.
+        plan = dataclasses.replace(plan, rename_map=renames)
         if renames:
             out = out.rename(columns=renames)
 
@@ -114,9 +117,9 @@ class PandasBackend:
                 out = out[mask].reset_index(drop=True)
                 continue
 
-            col = renames.get(a.column, a.column)
+            col = plan.resolve_column(a.column)
             if col not in out.columns:
-                _reject(a, cfg, "pandas", f"column {col!r} is not in the frame")
+                _reject(a, cfg, "pandas", f"column {a.column!r} resolves to {col!r}, which is not in the frame")
                 continue
             s = out[col]
 
@@ -166,6 +169,44 @@ def _uncounted(cost: str) -> str:
     # ponytail: Polars plans count only what the planning query gets for free (null counts).
     # Strip and IQR-fence counts added ~60% to plan time on the CI perf gate.
     return f"rows_affected not computed on Polars: counting needs {cost}"
+
+
+def _implied_renames(actions: Iterable[ActionRecord]) -> dict[str, str]:
+    """The renames a plan's normalize_name actions imply, original -> applied name."""
+    return {
+        a.column: a.parameters["to"] for a in actions
+        if a.stage == "column_names" and a.action == "normalize_name"
+    }
+
+
+def _effective_renames(plan: CleanPlan) -> dict[str, str]:
+    """The renames apply performs: the plan's explicit rename_map wins over the
+    ones its own normalize_name actions imply (#534).
+
+    Both backends apply the whole map as one simultaneous rename, so a name
+    that is both a source and a target — a swap, a chain — is ambiguous: the
+    same key could mean the data leaving it or the data entering it. Such a
+    map is rejected up front rather than resolved by guesswork. suggest_plan
+    never produces one (its keys are un-normalized names, its values
+    normalized ones), so only hand-built plans can hit this.
+    """
+    renames = _implied_renames(plan.actions)
+    renames.update(plan.rename_map)
+    overlap = sorted(set(renames) & set(renames.values()))
+    if overlap:
+        raise ValueError(
+            f"rename_map is ambiguous: {', '.join(repr(n) for n in overlap)} appear as both source "
+            "and target names. Apply performs every rename at once, so the same name could mean the data "
+            "leaving it or the data entering it. Split the renames into separate applies, each with "
+            "source and target names disjoint."
+        )
+    return renames
+
+
+def _plan_with_rename_map(actions: list[ActionRecord]) -> CleanPlan:
+    """A plan carrying its renames as an explicit field, so apply — or any reader
+    of a saved plan — resolves column names without replaying the stages (#534)."""
+    return CleanPlan(actions=tuple(actions), rename_map=_implied_renames(actions))
 
 _OUTLIER_ACTIONS = {"clip": "clip_iqr", "drop": "drop_outliers", "flag": "flag_iqr"}
 _BOUNDED_ACTIONS = {("outliers", v) for v in _OUTLIER_ACTIONS.values()}
@@ -262,7 +303,7 @@ class PolarsBackend:
                            base.quantile(0.25, interpolation="linear").alias(f"q25_{i}"),
                            base.quantile(0.75, interpolation="linear").alias(f"q75_{i}")]
         if not stat_exprs:
-            return CleanPlan(actions=tuple(actions))
+            return _plan_with_rename_map(actions)
         # One 1-row aggregate query; apply_plan itself never collects.
         stats = df.lazy().select(stat_exprs).collect().row(0, named=True)
         actions = [
@@ -286,17 +327,23 @@ class PolarsBackend:
             actions[-1:-1] = bounded_actions
         else:
             actions += bounded_actions
-        return CleanPlan(actions=tuple(actions))
+        return _plan_with_rename_map(actions)
 
     def apply_plan(self, df: pl.DataFrame | pl.LazyFrame, plan: CleanPlan, cfg: CleanConfig) -> pl.DataFrame | pl.LazyFrame:
         import polars as pl
 
         self.skipped: list[ActionRecord] = []
         cur = df
-        # 1. Renames
-        renames = {a.column: a.parameters["to"] for a in plan.actions if a.stage == "column_names" and a.action == "normalize_name"}
+        # 1. Renames. The renames the plan records win over any its actions
+        #    also imply, so a hand-built plan's explicit rename_map is the one
+        #    that runs (#534).
+        renames = _effective_renames(plan)
+        # Resolve against the full map, so a plan built before the field
+        # existed (renames only implied by its actions) resolves too.
+        plan = dataclasses.replace(plan, rename_map=renames)
         if renames:
             cur = cur.rename(renames)
+        frame_names = set(cur.collect_schema().names())  # schema only, no data
 
         # 2. Column expressions, chained per column so actions compose in plan order.
         #    Row filters run after the fused with_columns, on the transformed columns.
@@ -311,7 +358,10 @@ class PolarsBackend:
             if key == ("duplicates", "drop_duplicates"):
                 dedup = True
                 continue
-            col_name = renames.get(a.column, a.column)
+            col_name = plan.resolve_column(a.column)
+            if col_name not in frame_names:
+                _reject(a, cfg, "polars", f"column {a.column!r} resolves to {col_name!r}, which is not in the frame")
+                continue
             expr = exprs.get(col_name, pl.col(col_name))
             val = a.parameters.get("value")
             if key == ("strings", "strip_strings"):
