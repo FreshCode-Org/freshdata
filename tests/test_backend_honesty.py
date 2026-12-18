@@ -148,10 +148,7 @@ def _column(frame, name):
     # One column as a plain list, from any of the three frame types.
     if isinstance(frame, pl.LazyFrame):
         frame = frame.collect()
-    if isinstance(frame, pl.DataFrame):
-        values = frame[name].to_list()
-    else:
-        values = frame[name].tolist()
+    values = frame[name].to_list()  # pandas and polars Series both have to_list()
     # pandas 3 stores a missing string value as nan while polars and pandas 2
     # use None; compare the missing marker, not the backend's flavour of it.
     return [None if pd.isna(v) else v for v in values]
