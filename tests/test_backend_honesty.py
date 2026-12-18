@@ -149,8 +149,12 @@ def _column(frame, name):
     if isinstance(frame, pl.LazyFrame):
         frame = frame.collect()
     if isinstance(frame, pl.DataFrame):
-        return frame[name].to_list()
-    return frame[name].tolist()
+        values = frame[name].to_list()
+    else:
+        values = frame[name].tolist()
+    # pandas 3 stores a missing string value as nan while polars and pandas 2
+    # use None; compare the missing marker, not the backend's flavour of it.
+    return [None if pd.isna(v) else v for v in values]
 
 
 def test_every_pandas_action_runs_identically_on_polars():
