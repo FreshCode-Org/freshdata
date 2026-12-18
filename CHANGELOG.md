@@ -19,6 +19,10 @@ adheres to [Semantic Versioning](https://semver.org/).
   raising by default, or warning and skipping with `strict_backend=False` — when an
   action's column resolves to nothing in the frame, instead of silently skipping it.
   The Polars backend included.
+- The `dev` extra now includes `libcst`, so `pip install -e ".[dev]"` (and CI's
+  `uv sync --extra dev`) can collect `tests/test_migrate_codemod.py`. The
+  contributing guides and the CI and fixture-refresh workflows no longer name an
+  `ml` extra that the package does not have.
 
 ### Changed
 

@@ -34,7 +34,7 @@ By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 git clone https://github.com/FreshCode-Org/freshdata
 cd freshdata
 python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev,ml]"
+pip install -e ".[dev]"
 pre-commit install     # optional: run the same hooks CI expects on every commit
 ```
 
