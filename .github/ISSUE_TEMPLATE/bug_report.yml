@@ -41,10 +41,10 @@ body:
       required: true
 
   - type: textarea
-    id: profile-output
+    id: plan-output
     attributes:
-      label: Profile output
-      description: Paste the output of `fd.profile(df)` for the minimal reproduction. Remove any sensitive data first.
+      label: Plan output
+      description: Paste the output of `print(fd.suggest_plan(df).to_dict())` for the minimal reproduction. Remove any sensitive data first.
       render: text
     validations:
       required: true
@@ -68,8 +68,8 @@ body:
   - type: input
     id: pandas-version
     attributes:
-      label: pandas version
-      placeholder: "Example: 2.2.3"
+      label: pandas or Polars version
+      placeholder: "Example: pandas 2.3.3, Polars 1.42.1"
     validations:
       required: true
 
@@ -77,6 +77,6 @@ body:
     id: freshdata-version
     attributes:
       label: freshdata-cleaner version
-      placeholder: "Example: 1.0.0"
+      placeholder: "Example: 3.2.0"
     validations:
       required: true

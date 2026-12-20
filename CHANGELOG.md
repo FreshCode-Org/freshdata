@@ -6,6 +6,41 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed (breaking)
+
+- `CleanConfig.default_impute` now defaults to `"preserve"` (was `"auto"`). `fd.clean(df)`
+  no longer fills nulls with the median or mode unless you ask. Before, a 3-row frame with
+  one null age got `age=40.0` with no warning. To keep the 2.x and 3.0-3.2 behavior, pass
+  `default_impute="auto"`. Plans for configs that set `default_impute` are unchanged.
+
+### Added
+
+- `CleanPlan.to_code(function_name="clean")` returns the plan as plain Polars source: one
+  function from `LazyFrame` to `LazyFrame` with no freshdata import. `tests/test_to_code.py`
+  checks that the generated code gives the same frame as `fd.apply_plan` on Polars. A
+  `parse_currency` step in the code does not run the currency check that `apply_plan` runs.
+  The code says so in a comment.
+- `examples/messy_real_world_csv.py`: a messy CRM export, end to end.
+- `benchmarks/bench_messy_csv.py`: hand-written pandas and Polars against freshdata on a
+  1,000,000-row messy table, with time, peak RSS and lines of code. `--check` asserts that
+  each pair gives the same frame.
+
+### Removed
+
+- 61 unpublished 2.x pages in `docs/`, the notebooks, `CONTRIBUTING_DOMAINS.md`,
+  `QUALITY_OPS.md`, the integration-request issue template, and the benchmarks and scripts
+  that no longer ran on 3.x (`bench_missforest`, `bench_freshcore`, `bench_outofcore`, the
+  online fixture scripts). They stay in git history.
+
+### Documentation
+
+- The README now leads with the plan and `to_code()`, shows real output of the messy-CSV
+  example and the benchmark, says where Pandera, Great Expectations, ydata-profiling and
+  hand-written code beat freshdata, and lists when not to use it.
+  `tests/test_readme_output.py` checks the README output blocks against the example.
+- New issue template: dirty dataset challenge. `CONTRIBUTING.md` is now three steps to turn
+  a dirty dataset into a test.
+
 ### Fixed
 
 - A `CleanPlan` now carries its column renames as an explicit top-level `rename_map`
@@ -86,7 +121,13 @@ adheres to [Semantic Versioning](https://semver.org/).
 ## [3.0.0] - 2026-11-28
 
 3.0 replaces the 2.x API with a small plan-and-apply core for pandas and
-Polars. Code written for 2.x needs changes. `freshdata-migrate` (install
+Polars.
+
+Why: 2.1.0 had 205 modules, about 60,000 lines and 97 exports, too much to review
+or trust. 3.0 keeps the generic cleaning steps, as a plan you read before it runs, in
+8 modules and 12 exports.
+
+Code written for 2.x needs changes. `freshdata-migrate` (install
 `freshdata-cleaner[migrate]`) rewrites the common calls.
 
 ### Removed (breaking)

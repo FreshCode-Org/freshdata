@@ -1,0 +1,65 @@
+name: Dirty dataset challenge
+description: Send an ugly CSV that freshdata cleans wrong, or not at all. It becomes a test case.
+title: "[DIRTY] "
+labels:
+  - dirty-dataset
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Real data is messier than our tests. Paste the smallest piece of yours that freshdata gets wrong.
+        Remove names, emails and anything private first. Made-up rows with the same mess are fine.
+
+  - type: textarea
+    id: rows
+    attributes:
+      label: The rows
+      description: 3 to 20 rows of CSV, with the header. Keep the mess exactly as it is (spaces, quotes, sentinels).
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: plan
+    attributes:
+      label: What freshdata planned
+      description: Run `print(fd.suggest_plan(df).to_dict())` and paste the output. Say how you read the CSV (`pd.read_csv` or `pl.read_csv`, and options).
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What a careful person would do
+      description: Per column, what should happen. "Leave it alone" is a valid answer.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What went wrong
+      options:
+        - It changed something it should not have
+        - It missed something it should have fixed
+        - It crashed or warned
+        - pandas and Polars disagree
+    validations:
+      required: true
+
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: "freshdata 3.2.0, pandas 2.3.3, Polars 1.42.1, Python 3.13"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: license
+    attributes:
+      label: Permission
+      options:
+        - label: The rows are not private, and freshdata may use them in its test suite under the MIT license.
+          required: true
