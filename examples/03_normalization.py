@@ -30,7 +30,7 @@ def main() -> None:
     df = make_data()
 
     # 1. Clean: currency strings -> float, fix dtypes, handle any missingness
-    clean_df = fd.clean(df)
+    clean_df = fd.clean(df, default_impute="auto")  # opt in to median fill
     print("dtypes after cleaning:\n", clean_df.dtypes, "\n")
 
     # 2. Normalize numeric features

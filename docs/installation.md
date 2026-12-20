@@ -26,7 +26,7 @@ import pandas as pd
 print(fd.__version__)
 plan = fd.suggest_plan(pd.DataFrame({"Age": [30.0, None, 41.0]}))
 print([a.action for a in plan.actions])
-# ['normalize_name', 'impute_median']
+# ['normalize_name']  (nulls stay: pass default_impute="auto" to plan a median fill)
 ```
 
 ## Upgrade from 2.x

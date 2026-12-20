@@ -1,6 +1,6 @@
 """Smart, role-aware missing-value handling with freshdata.
 
-freshdata fills numeric columns with the median. It does not change identifier,
+With default_impute="auto", freshdata fills numeric columns with the median. It does not change identifier,
 target, protected, or text columns. Run:
 
     python examples/01_missing_values.py
@@ -38,6 +38,7 @@ def main() -> None:
     cleaned, report = fd.clean(
         df,
         id_columns=("customer_id",),
+        default_impute="auto",  # opt in: the default leaves nulls in place
         rules={"notes": fd.ColumnRule(protected=True)},
         return_report=True,
     )
