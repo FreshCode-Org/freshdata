@@ -13,6 +13,7 @@ python examples/01_missing_values.py
 
 | Script | What it shows |
 |---|---|
+| [`messy_real_world_csv.py`](messy_real_world_csv.py) | Start here. A messy CRM export: the dry-run plan, what is left alone, before/after, and the plan as plain Polars code. Needs `polars`. |
 | [`01_missing_values.py`](01_missing_values.py) | Median imputation for numeric columns. Identifier and protected columns stay unchanged. |
 | [`02_outliers.py`](02_outliers.py) | The three outlier modes of `default_outliers`: `flag`, `drop` and `clip`. |
 | [`06_large_dataset.py`](06_large_dataset.py) | The time to clean a 100,000-row frame and drop its duplicate rows. |

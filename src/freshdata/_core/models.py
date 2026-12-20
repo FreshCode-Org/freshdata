@@ -42,7 +42,7 @@ class CleanConfig:
     strip_strings: bool = True
     fix_dtypes: bool = True
     drop_duplicates: bool = False
-    default_impute: Literal["auto", "preserve", "drop", "mean", "median", "mode", "ffill"] = "auto"
+    default_impute: Literal["auto", "preserve", "drop", "mean", "median", "mode", "ffill"] = "preserve"
     default_outliers: Literal["auto", "preserve", "clip", "drop", "flag"] = "preserve"
     iqr_factor: float = 1.5
     strict_backend: bool = True
@@ -101,6 +101,16 @@ class CleanPlan:
         through, so there is never more than one hop to take.
         """
         return self.rename_map.get(name, name)
+
+    def to_code(self, function_name: str = "clean") -> str:
+        """Return Polars source for a function that applies this plan, with no freshdata import.
+
+        The function builds the same query as ``fd.apply_plan`` on a Polars frame.
+        One difference: it does not check ``parse_currency`` columns first (see the comment it writes).
+        """
+        from freshdata._core.codegen import to_polars_code
+
+        return to_polars_code(self, function_name)
 
     def diff(self, other: CleanPlan) -> dict[str, list[Any]]:
         self_map = {(a.stage, a.column, a.action): a for a in self.actions}

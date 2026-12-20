@@ -47,10 +47,12 @@ MESSY = {
     "target": [1, 0, 1, None, 0, 1, 0, 1, 0, 1, 1, 0],
 }
 MESSY_CFG = fd.CleanConfig(
-    target_column="target", default_outliers="clip", drop_duplicates=True,
+    target_column="target", default_impute="auto", default_outliers="clip", drop_duplicates=True,
     rules={"discount": fd.ColumnRule(impute="mean", outliers="flag"), "qty": fd.ColumnRule(impute="mode")},
 )
-LARGE_CFG = fd.CleanConfig(id_columns=("order_id",), target_column="churned", default_outliers="clip")
+LARGE_CFG = fd.CleanConfig(
+    id_columns=("order_id",), target_column="churned", default_impute="auto", default_outliers="clip",
+)
 
 
 def _records(frame: pd.DataFrame) -> dict[str, list[object]]:

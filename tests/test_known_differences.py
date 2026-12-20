@@ -15,6 +15,7 @@ import freshdata as fd
 pl = pytest.importorskip("polars")
 
 README = (pathlib.Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+AUTO = fd.CleanConfig(default_impute="auto")  # median-fill numeric nulls, the planner behavior these rows compare
 SECTION = README.split("## Known differences between pandas and Polars", 1)[-1].split("\n## ", 1)[0]
 
 
@@ -46,7 +47,7 @@ def test_blank_strings():
 def test_fill_values_and_fences_see_the_input_frame_on_polars():
     assert "Fill values and IQR fences" in SECTION
     data = {"a": [1.0, None, None, 4.0], "b": [None, 100.0, 100.0, 2.0]}
-    pd_out, pl_out = _both(data, fd.CleanConfig(rules={"a": fd.ColumnRule(impute="drop")}))
+    pd_out, pl_out = _both(data, fd.CleanConfig(default_impute="auto", rules={"a": fd.ColumnRule(impute="drop")}))
     assert pd_out["b"].tolist() == [2.0, 2.0]  # median of b after the drop
     assert pl_out["b"].to_list() == [100.0, 2.0]  # median of b in the input
 
@@ -61,8 +62,8 @@ def test_clip_on_an_integer_column():
 def test_replaying_a_plan_on_new_data():
     assert "Replaying a plan" in SECTION
     old, new = {"x": [1.0, 2.0, None]}, {"x": [100.0, 200.0, None]}
-    assert fd.apply_plan(pd.DataFrame(new), fd.suggest_plan(pd.DataFrame(old)))["x"].tolist()[-1] == 1.5
-    assert fd.apply_plan(pl.DataFrame(new), fd.suggest_plan(pl.DataFrame(old)))["x"].to_list()[-1] == 150.0
+    assert fd.apply_plan(pd.DataFrame(new), fd.suggest_plan(pd.DataFrame(old), AUTO))["x"].tolist()[-1] == 1.5
+    assert fd.apply_plan(pl.DataFrame(new), fd.suggest_plan(pl.DataFrame(old), AUTO))["x"].to_list()[-1] == 150.0
 
 
 def test_lazyframe_report_row_counts():
@@ -91,7 +92,7 @@ def _count_collects(monkeypatch, lf, plan):
 
 def test_pandas_plan_with_currency_runs_one_query_on_a_lazyframe(monkeypatch):
     assert "pandas-made plan" in SECTION
-    assert "Polars-made plan" in README.split("---", 1)[0]
+    assert "Polars-made plan" in SECTION
     data = {"price": ["$10.00", "$20.00", "$30.00"]}
     pandas_plan = fd.suggest_plan(pd.DataFrame(data))
     polars_plan = fd.suggest_plan(pl.DataFrame(data))

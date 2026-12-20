@@ -15,6 +15,7 @@ NEEDS = {
     "10_pyjanitor_interop.py": "janitor",
     "11_great_expectations_recipe.py": "great_expectations",
     "lazy_check.py": "polars",
+    "messy_real_world_csv.py": "polars",
 }
 # lazy_check.py writes a 5,000,000-row file by default. Give it a small row count.
 ARGS = {"lazy_check.py": ["1000"]}

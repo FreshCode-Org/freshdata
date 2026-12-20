@@ -1,5 +1,5 @@
 name: Feature request
-description: Propose a new feature, cleaning step, or heuristic for the cleaning engine
+description: Propose a cleaning step or a change to the plan
 title: "[ENH] "
 labels:
   - enhancement
@@ -7,7 +7,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for proposing an improvement. Please search existing issues first and keep the request aligned with freshdata's focused data-cleaning scope.
+        Thanks for proposing an improvement. Please search existing issues first. freshdata does generic, reviewable cleaning steps only. Domain rules (date formats, units, addresses) and validation are out of scope. If you have data it cleans wrong, use the dirty dataset challenge instead.
 
   - type: textarea
     id: problem
@@ -22,7 +22,7 @@ body:
     id: proposed-solution
     attributes:
       label: Proposed solution
-      description: Describe the behavior you want, including the rules or heuristics for a new cleaning step.
+      description: Describe the step. What does the plan show? When must it NOT fire? Does it fill, clip or drop data (then it must be opt-in)?
     validations:
       required: true
 

@@ -23,8 +23,9 @@ src/freshdata/
 │   │                  CleanPlan (+ diff), ColumnProfile, ProfileReport, CleanReport
 │   ├── engine.py      public functions + Cleaner; config defaults; report assembly
 │   ├── backends.py    PandasBackend, PolarsBackend, resolve_backend()
-│   └── stages.py      pandas planning stages + shared helpers
-│                      (_normalize_name, normalize_config, _is_protected)
+│   ├── stages.py      pandas planning stages + shared helpers
+│   │                  (_normalize_name, normalize_config, _is_protected)
+│   └── codegen.py     CleanPlan.to_code(): the plan as plain Polars source
 └── cli/migrate.py     freshdata-migrate: libcst codemod for 2.x -> 3.x scripts
 ```
 

@@ -29,7 +29,7 @@ body:
       label: Command executed
       description: The exact command line used to run the benchmark.
       placeholder: |
-        python -m benchmarks.perf_gate record --rows 2000000 --iterations 3 --out metrics.json
+        python benchmarks/bench_messy_csv.py --rows 1000000 --repeat 3
     validations:
       required: true
 

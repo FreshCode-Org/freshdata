@@ -89,3 +89,10 @@ def test_clean_and_cleaner_accept_config_overrides_like_migrate_emits():
     assert fd.Cleaner(id_columns=["v"]).config.id_columns == ("v",)
     with pytest.raises(TypeError):
         fd.clean(df, not_an_option=True)
+
+
+@pytest.mark.xfail(reason="one sentinel string makes parse_currency skip the whole column", strict=True)
+def test_currency_column_with_one_na_string_is_still_parsed():
+    df = pd.DataFrame({"price": ["$1,200", "N/A", "$15.50"]})
+    out = fd.clean(df)
+    assert out["price"].tolist()[0] == 1200.0

@@ -1,92 +1,64 @@
 # Contributing to freshdata
 
-Thanks for your interest! freshdata aims to stay **small and sharp** — a
-focused data-cleaning library, not a framework. Contributions that fit that
-philosophy are very welcome.
+The most useful contribution is an ugly dataset that freshdata gets wrong, turned into a test.
+You need no knowledge of the internals. It takes three steps.
 
-New to the project? The fastest paths in:
+## 1. Reproduce it in a few rows
 
-- **Pick something to work on** — the [contributor roadmap](docs/community/contributor-roadmap.md)
-  groups open work by difficulty, from good first issues to architecture work.
-- **Find where your change belongs** — [ARCHITECTURE.md](ARCHITECTURE.md) maps
-  the `src/freshdata` layout and the `clean()` flow.
-- **Ask a question** — open a thread in
-  [Discussions](https://github.com/FreshCode-Org/freshdata/discussions); the
-  issue tracker is for reproducible bugs and concrete proposals.
+Cut your data down to the smallest frame that still shows the problem. Remove anything private.
 
-By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
+```python
+import pandas as pd
+import freshdata as fd
 
-## Ground rules
-
-- **Safety first.** Every statistical change (imputation, outlier handling,
-  column drops) must be logged with rationale, risk, and confidence. Use
-  ``strategy="conservative"`` when you only want representation repair.
-- **Everything is reported.** Any new transformation must record an
-  `Action` with an affected-cell count.
-- **Vectorized only.** No row-wise `apply` / Python loops over rows in the
-  cleaning path.
-- **Tested.** New behavior needs tests, including the "does not fire when it
-  shouldn't" case.
-
-## Setup
-
-```bash
-git clone https://github.com/FreshCode-Org/freshdata
-cd freshdata
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-pre-commit install     # optional: run the same hooks CI expects on every commit
+df = pd.DataFrame({"Price": ["$1,200", "N/A", "$15.50"]})
+print(fd.suggest_plan(df).to_dict())
 ```
 
-## Checks to run before a PR
+If you cannot write code for it, open a
+[dirty dataset challenge](https://github.com/FreshCode-Org/freshdata/issues/new?template=dirty_dataset_challenge.yml)
+with the rows and what you expected. Someone else can do steps 2 and 3.
 
-These mirror the required CI lane:
+## 2. Write a test that says what should happen
 
-```bash
-pytest -m "not online and not large"   # fast test lane (CI-required; includes the 93% coverage gate)
-ruff check .                           # lint
-mypy src/freshdata                     # types
+Add a function to `tests/test_stages.py` (one cleaning step) or `tests/test_core_api.py`
+(the whole `fd.clean` result). Name it after the data, not the fix:
+
+```python
+def test_currency_column_with_one_na_string_is_still_parsed():
+    df = pd.DataFrame({"price": ["$1,200", "N/A", "$15.50"]})
+    out = fd.clean(df)
+    assert out["price"].tolist()[0] == 1200.0
 ```
 
-Bare `pytest` additionally collects the `online`/`large` marked tests, which
-need network access and local datasets — they run in the nightly CI lane, not
-on PRs. If you change user-facing behavior, update the matching `docs/` page
-and add a note under `Unreleased` in `CHANGELOG.md`.
+Also test the case where the step must not fire. A cleaner that changes too much is worse
+than one that changes too little.
 
-The 93% coverage gate fires on every `pytest` run, so a single-file run fails it
-on its own. While iterating, add `--no-cov` (e.g. `pytest tests/test_foo.py
---no-cov`), then run the full fast lane above before opening the PR.
+If the test fails today and you do not know how to fix it, open the PR anyway. Mark the test
+`@pytest.mark.xfail(reason="#<issue>", strict=True)`. A failing test with a clear name is a
+complete contribution.
 
-First time contributing? See our 15-minute
-[first contribution walkthrough](docs/contributing/first-contribution.md).
-
-## Adding an online dataset fixture
-
-1. Add an entry to [`tests/fixtures/online/registry.json`](tests/fixtures/online/registry.json)
-   with `url`, `format` (`csv`/`tsv`/`json`/`jsonl`/`zip`), `domain`, `tags`, `tier`, and
-   optional `read_csv` / `read_json` / `zip_member` options.
-2. Run `python scripts/fetch_online_fixtures.py --only <id> --discover --update-manifest`
-   to download, write `cache/<id>.csv`, and pin `sha256` in the manifest.
-3. Add `tests/fixtures/online/<id>.expectations.json`. Tier 1 datasets need stricter rules
-   (`columns_never_imputed`, `idempotent`, `max_duration_seconds`).
-4. For tier 1 promotion: run `pytest tests/test_online_datasets.py --update-golden`, then
-   full `pytest`.
-
-Search/discover helpers:
+## 3. Run the checks and open a PR
 
 ```bash
-python scripts/search_datasets.py --tag missing
-python scripts/search_datasets.py --discover --limit 5
+git clone https://github.com/FreshCode-Org/freshdata && cd freshdata
+uv sync --extra dev          # or: python -m venv .venv && pip install -e ".[dev]"
+uv run pytest -m "not online and not large"
+uv run ruff check src tests
+uv run mypy src
 ```
 
-Live URL checks: `pytest -m online -m tier1 tests/test_online_datasets.py` (network required).
+A single-file run fails the 90% coverage gate on its own. Add `--no-cov` while you iterate.
+If you change behavior a user can see, add a line under `Unreleased` in `CHANGELOG.md`.
 
-## Tier promotion criteria
+## Rules for changes to the cleaning code
 
-Promote a tier-2 dataset to tier 1 when it has: stable URL (6+ months), meaningful
-expectations beyond smoke tests, and a balanced golden snapshot that catches regressions.
+- **Do not invent values by default.** A step that fills, clips or drops data is opt-in.
+- **Every change is an action in the plan.** If `fd.apply_plan` does it, `fd.suggest_plan` shows it first.
+- **Both backends.** A new step needs a Polars expression and a pandas path. If they differ, add a row to
+  "Known differences" in the README. `tests/test_known_differences.py` checks each row.
+- **No Python per row.** No `apply`, `map_elements` or loops over rows in the Polars path.
 
-## Reporting bugs
-
-Please include a minimal DataFrame that reproduces the issue and the output of
-`fd.profile(df)` — it usually contains exactly the information needed.
+[ARCHITECTURE.md](ARCHITECTURE.md) maps `src/freshdata`. Questions go to
+[Discussions](https://github.com/FreshCode-Org/freshdata/discussions).
+By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).

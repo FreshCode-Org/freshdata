@@ -97,7 +97,7 @@ extra:
   generator: false
 
 # The site publishes only the pages that match the 3.x package (tests/test_docs_site.py).
-# The other pages describe the 2.x API. They stay in docs/ until someone updates them.
+# The 2.x pages were removed in 3.3. They are in git history before that release.
 exclude_docs: |
   /*
   !/index.md

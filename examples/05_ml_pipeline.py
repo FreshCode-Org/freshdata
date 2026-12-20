@@ -38,7 +38,7 @@ def main() -> None:
 
     # 1. Clean — protect id + target so they are never imputed/modified
     clean_df, report = fd.clean(
-        raw, id_columns=("customer_id",), target_column="churn", return_report=True
+        raw, id_columns=("customer_id",), target_column="churn", default_impute="auto", return_report=True
     )
     for action in report.actions:
         print(f"  {action.column}: {action.action} ({action.rows_affected} rows)")
