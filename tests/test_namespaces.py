@@ -86,7 +86,7 @@ def test_pandas_accessor_works_without_polars():
     code = (
         "import sys; sys.modules['polars'] = None\n"
         "import pandas as pd, freshdata\n"
-        "out = pd.DataFrame({'A b': [1.0, None, 3.0]}).freshdata.clean()\n"
+        "out = pd.DataFrame({'A b': [1.0, None, 3.0]}).freshdata.clean(default_impute='auto')\n"
         "assert out['a_b'].tolist() == [1.0, 2.0, 3.0]\n"
     )
     src = Path(__file__).resolve().parents[1] / "src"

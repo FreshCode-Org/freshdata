@@ -48,7 +48,7 @@ def test_import_and_clean_without_polars():
     code = (
         "import sys; sys.modules['polars'] = None\n"
         "import pandas as pd, freshdata\n"
-        "out = freshdata.clean(pd.DataFrame({'A b': [1.0, None, 3.0]}))\n"
+        "out = freshdata.clean(pd.DataFrame({'A b': [1.0, None, 3.0]}), default_impute='auto')\n"
         "assert out['a_b'].tolist() == [1.0, 2.0, 3.0]\n"
     )
     src = Path(__file__).resolve().parents[1] / "src"
@@ -119,7 +119,7 @@ def test_lazy_plan_diff_detects_rule_changes():
     aggressive = fd.suggest_plan(lf, CleanConfig(
         rules={"score": fd.ColumnRule(impute="median", outliers="clip")}))
     diff = conservative.diff(aggressive)
-    assert [(a.column, a.action) for a in diff["added"]] == [("score", "clip_iqr")]
+    assert [(a.column, a.action) for a in diff["added"]] == [("score", "impute_median"), ("score", "clip_iqr")]
     assert diff["removed"] == [] and diff["modified"] == []
 
 
@@ -184,7 +184,7 @@ def test_polars_plan_without_values_imputes_on_pandas():
     import freshdata as fd
 
     data = {"v": [1.0, None, 3.0], "t": ["x", None, "x"]}
-    cfg = CleanConfig(rules={"t": fd.ColumnRule(impute="mode")})
+    cfg = CleanConfig(default_impute="auto", rules={"t": fd.ColumnRule(impute="mode")})
     plan = fd.suggest_plan(pl.DataFrame(data), cfg)
     out = fd.apply_plan(pd.DataFrame(data), plan, cfg)
     assert out["v"].tolist() == [1.0, 2.0, 3.0] and out["t"].tolist() == ["x", "x", "x"]
@@ -239,7 +239,7 @@ def test_rows_affected_counts_changed_cells_on_both_backends():
     import freshdata as fd
 
     data = {"Name X": [" a", "b", "c ", None, "d", "e"], "v": [1.0, None, 2.0, 3.0, 2.0, 100.0]}
-    cfg = CleanConfig(default_outliers="clip")
+    cfg = CleanConfig(default_impute="auto", default_outliers="clip")
     exact = {("normalize_name", 0), ("strip_strings", 2), ("impute_median", 1), ("clip_iqr", 1)}
     assert {(a.action, a.rows_affected) for a in fd.suggest_plan(pd.DataFrame(data), cfg).actions} == exact
     # Polars counts only what its planning query gets for free, and says so for the rest.

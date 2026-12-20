@@ -42,7 +42,7 @@ class CleanConfig:
     strip_strings: bool = True
     fix_dtypes: bool = True
     drop_duplicates: bool = False
-    default_impute: Literal["auto", "preserve", "drop", "mean", "median", "mode", "ffill"] = "auto"
+    default_impute: Literal["auto", "preserve", "drop", "mean", "median", "mode", "ffill"] = "preserve"
     default_outliers: Literal["auto", "preserve", "clip", "drop", "flag"] = "preserve"
     iqr_factor: float = 1.5
     strict_backend: bool = True
