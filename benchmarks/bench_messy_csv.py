@@ -21,7 +21,6 @@ import argparse
 import inspect
 import json
 import pathlib
-import resource
 import subprocess
 import sys
 import tempfile
@@ -117,6 +116,8 @@ def run_one(name: str, path: str) -> dict:
     t = time.perf_counter()
     out = fn(data)
     secs = time.perf_counter() - t
+    import resource  # Unix only: --check works on Windows, a timed run does not
+
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     rss_mb = rss / 1024**2 if sys.platform == "darwin" else rss / 1024
     return {"runner": name, "seconds": round(secs, 3), "peak_rss_mb": round(rss_mb, 1),
