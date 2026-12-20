@@ -92,7 +92,7 @@ def _count_collects(monkeypatch, lf, plan):
 
 def test_pandas_plan_with_currency_runs_one_query_on_a_lazyframe(monkeypatch):
     assert "pandas-made plan" in SECTION
-    assert "Polars-made plan" in README.split("---", 1)[0]
+    assert "Polars-made plan" in SECTION
     data = {"price": ["$10.00", "$20.00", "$30.00"]}
     pandas_plan = fd.suggest_plan(pd.DataFrame(data))
     polars_plan = fd.suggest_plan(pl.DataFrame(data))
